@@ -1,5 +1,5 @@
 ---
-title: "Teams API: Create, Join, and Delete Teams"
+title: "Teams API — Create, Join, and Delete Teams in Scory"
 sidebarTitle: "Teams"
 description: "Create named teams inside a Telegram group, let participants join with a short invite code, and delete teams when they are no longer needed."
 ---
@@ -82,7 +82,7 @@ curl -X POST https://api.scory.app/api/teams \
 </CodeGroup>
 
 <Tip>
-  Share the `joinCode` value with the people you want to invite. They can use `POST /api/teams/join` or the `/join` bot command to become members.
+  Share the `joinCode` value with the people you want to invite. They can use `POST /api/teams/join` via the API or the `/addtoteam` bot command in the Telegram chat to become members.
 </Tip>
 
 ---

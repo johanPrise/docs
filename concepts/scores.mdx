@@ -82,7 +82,7 @@ Each score is recorded in one of two contexts:
 /deletescore score_id
 ```
 
-Only the person who originally awarded the score, or a group admin or creator, can delete it. Scory removes the score from all rankings on the next snapshot refresh.
+Only the person who originally awarded the score, or a group admin or creator, can delete it. Scory removes the score from all rankings immediately after deletion.
 
 <Warning>
   Score deletion is permanent. Once a score is deleted via `/deletescore`, it cannot be restored. If you need to keep an audit trail, use the rejection workflow from the web app instead — rejected scores remain in the history but do not count toward rankings.

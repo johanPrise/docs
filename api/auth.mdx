@@ -1,5 +1,5 @@
 ---
-title: "Auth API Endpoints: Login and Profile Management"
+title: "Auth API Endpoints — Login, Profile, and Session Management"
 sidebarTitle: "Auth"
 description: "Authenticate via Telegram initData to get a JWT token, retrieve the current user's profile, and update your display name with the Scory Auth API."
 ---
@@ -10,7 +10,7 @@ The Auth endpoints handle everything related to identity in Scory. Use `POST /ap
 
 ## POST /api/auth/telegram-login
 
-Authenticate using Telegram's `initData` string, which the Telegram Web App injects at launch. On success the response includes the resolved user profile plus a JWT token you must store and attach to all subsequent requests.
+Authenticate using Telegram's `initData` string, which the Telegram Web App injects at launch. On success the API returns the resolved Scory user profile. Use the same `initData` (via `X-Telegram-Init-Data`) or a stored session token in the `Authorization` header to identify yourself on all subsequent requests.
 
 ### Request body
 
@@ -34,10 +34,6 @@ Authenticate using Telegram's `initData` string, which the Telegram Web App inje
   </Expandable>
 </ResponseField>
 
-<ResponseField name="token" type="string">
-  JWT Bearer token. Store this value and include it in the `Authorization` header of every authenticated request.
-</ResponseField>
-
 <CodeGroup>
 ```bash Request
 curl -X POST https://api.scory.app/api/auth/telegram-login \
@@ -58,8 +54,7 @@ curl -X POST https://api.scory.app/api/auth/telegram-login \
     "lastName": "Doe",
     "role": "user",
     "status": "active"
-  },
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
 }
 ```
 </CodeGroup>

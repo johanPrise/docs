@@ -1,5 +1,5 @@
 ---
-title: "Mobile API: Dashboard Data for the Scory Web App"
+title: "Mobile API — Dashboard Data for the Scory Mini App"
 sidebarTitle: "Mobile API"
 description: "Fetch optimised dashboard data, rankings, paginated activities, and teams for the Scory Telegram Mini App and companion web interface."
 ---
@@ -167,7 +167,7 @@ Return a ranked list of participants (individuals or teams) for a configurable t
 </ResponseField>
 
 <ResponseField name="generatedAt" type="string">ISO 8601 timestamp of the ranking snapshot.</ResponseField>
-<ResponseField name="stale" type="boolean">Whether the snapshot was served from cache and may be slightly out of date.</ResponseField>
+<ResponseField name="stale" type="boolean">Whether the ranking snapshot may be slightly out of date. When `true`, the rankings reflect a recent but not real-time calculation — refresh after a short delay to get the latest results.</ResponseField>
 
 <CodeGroup>
 ```bash Request

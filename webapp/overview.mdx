@@ -8,7 +8,7 @@ The Scory web app is a **Telegram Mini App** that opens directly inside Telegram
 
 ## Opening the Web App
 
-Run `/app` in any Scory-enabled group chat. The bot replies with a button — tap it to launch the web app inline inside Telegram. The app reads your Telegram `initData` to identify you and selects the group context automatically.
+Run `/app` in any Scory-enabled group chat. The bot replies with a button — tap it to launch the web app inline inside Telegram. Scory identifies you automatically from your Telegram account and selects the group context straight away.
 
 <Note>
   The web app requires a **group context** to display data. If you belong to multiple Scory groups, use the group selector at the top of the screen to switch between them. Each group's scores, rankings, teams, and activities are fully isolated.
@@ -41,4 +41,4 @@ Beyond the four main sections, the web app also includes:
 
 ## Authentication
 
-Authentication is fully automatic. When the app opens, it sends your Telegram `initData` to the Scory API. If this is your first session, a JWT token is issued and stored locally for subsequent requests. You never enter a password or create a separate login.
+Authentication is fully automatic. When the app opens, Scory recognises you through your Telegram identity and signs you in immediately. You never enter a password or create a separate login — your Telegram account is all you need.

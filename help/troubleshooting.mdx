@@ -1,7 +1,7 @@
 ---
-title: "Troubleshooting Common Scory Bot Issues"
+title: "Troubleshooting Common Scory Bot and Web App Issues"
 sidebarTitle: "Troubleshooting"
-description: "Fix the most common Scory problems — from 'user not found' errors and missing rankings to bot silence and web app display issues."
+description: "Fix the most common Scory problems — from 'user not found' errors and missing rankings to bot silence and web app data display issues."
 ---
 
 Most Scory issues come down to a small set of recurring causes: a user who hasn't run `/start` yet, a typo in an activity name, or a permission the bot is missing in the group. Work through the relevant section below to resolve the issue quickly. If you're still stuck after trying these steps, use `/help` in the group for a command reference.
@@ -41,7 +41,7 @@ Most Scory issues come down to a small set of recurring causes: a user who hasn'
   </Accordion>
 
   <Accordion title="Timer notification not received">
-    Scory timers use **asynchronous delivery** — the notification is scheduled and sent when the timer expires, not immediately. The bot must have send-message permission in the group at the time the notification fires.
+    Timer notifications are delivered when the timer expires, not immediately. The bot must still have send-message permission in the group at the time the notification fires.
 
     **Fix:**
     1. Verify the bot still has **Send Messages** permission in the group.

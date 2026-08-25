@@ -1,10 +1,10 @@
 ---
-title: "Authenticate with the Scory API Using Telegram"
+title: "How to Authenticate with the Scory API via Telegram"
 sidebarTitle: "Authentication"
 description: "Learn how to authenticate with the Scory API using Telegram's initData string and attach the resulting JWT Bearer token on every request."
 ---
 
-Scory uses Telegram's built-in authentication mechanism so you never need a separate username or password. When you open the Scory web app inside Telegram, the Mini App SDK automatically provides a signed `initData` string that proves your identity. You send that string to the Scory API, which verifies it against your Telegram Bot Token and returns your user profile along with a JWT you use on all subsequent requests.
+Scory uses Telegram's built-in authentication mechanism so you never need a separate username or password. When you open the Scory web app inside Telegram, the Mini App SDK automatically provides a signed `initData` string that proves your identity. You send that string to the Scory API, which validates the signature and returns your user profile. On subsequent requests, you identify yourself by sending the same `initData` in the `X-Telegram-Init-Data` header — the server re-verifies it on every call.
 
 ## Authentication Flow
 
@@ -23,7 +23,7 @@ Scory uses Telegram's built-in authentication mechanism so you never need a sepa
     ```
   </Step>
   <Step title="Receive your user profile in the response">
-    On success the API returns your Scory user profile. If your account does not yet exist it is created automatically from your Telegram identity.
+    On success the API returns your Scory user profile. If your account does not yet exist, it is created automatically from your Telegram identity.
 
     ```json
     {
@@ -38,18 +38,21 @@ Scory uses Telegram's built-in authentication mechanism so you never need a sepa
       }
     }
     ```
-
-    The web app also stores a `scory_token` in `localStorage` for use on subsequent requests. If your integration receives a token in the response, store it securely on the client side.
   </Step>
-  <Step title="Pass the token on every subsequent request">
-    Include your JWT in the `Authorization` header for every protected endpoint:
+  <Step title="Pass initData on every subsequent request">
+    Include the raw `initData` string in the `X-Telegram-Init-Data` header on every request to identify yourself. The Scory web app sends this header automatically — Telegram re-verifies your identity server-side on each call.
+
+    ```http
+    GET /api/auth/me
+    X-Telegram-Init-Data: query_id=AAH...&user=%7B%22id%22%3A123456789%7D&auth_date=...&hash=abc123
+    ```
+
+    Alternatively, if you have a stored session token, you can pass it in the `Authorization` header:
 
     ```http
     GET /api/auth/me
     Authorization: Bearer eyJhbGci...
     ```
-
-    The web app also sends the raw `initData` as the `X-Telegram-Init-Data` header on every request, which allows the server to re-verify your identity without a separate token lookup. Both mechanisms are supported.
   </Step>
 </Steps>
 
@@ -73,14 +76,15 @@ Content-Type: application/json
 ```
 
 ```js JavaScript
-const result = await fetch('https://your-scory-instance.com/api/auth/telegram-login', {
+const response = await fetch('https://your-scory-instance.com/api/auth/telegram-login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
     initData: window.Telegram.WebApp.initData,
   }),
 });
-const { user } = await result.json();
+const { user } = await response.json();
+// user.id, user.firstName, user.telegramUser, etc. are now available
 ```
 
 </CodeGroup>
@@ -130,5 +134,5 @@ Error response body:
 ```
 
 <Warning>
-  Keep your JWT token private. Do not expose it in URLs, commit it to version control, or log it to the console. Store it in `localStorage` only within the Telegram Mini App environment, where the origin is sandboxed by the Telegram client.
+  Never expose your `initData` string or any session credentials in URLs, server logs, or version control. Only use them within the Telegram Mini App environment, where the Telegram client sandboxes the origin.
 </Warning>

@@ -46,18 +46,9 @@ A user can belong to multiple teams simultaneously. Scory adds them to the group
 
 ## Joining a team by code
 
-Teams can also be joined via the web app using a **join code**. Each team optionally has a unique `joinCode` that you can share with prospective members. They enter it on the team page in the web app, which sends a `POST` request to the API:
+Teams can also be joined via the web app using a **join code**. Each team optionally has a unique join code that you can share with prospective members. They open the team page in the web app, enter the code, and are added to the team instantly — no admin action required.
 
-```http
-POST /api/teams/join
-Authorization: Bearer <token>
-
-{
-  "joinCode": "ABC123"
-}
-```
-
-This is useful when you want members to self-enrol without an admin having to run `/addtoteam` for each person.
+This is useful when you want members to self-enrol without someone having to run `/addtoteam` for each person.
 
 ## Team leaderboard
 
@@ -67,7 +58,7 @@ Run `/teamranking` at any time to see how teams stack up against each other base
 /teamranking
 ```
 
-Scory displays up to ten teams ranked by total points, pulling from the same pre-computed ranking snapshots used for the individual leaderboard. The scope is automatically set to `team` — you do not need to specify it.
+Scory displays up to ten teams ranked by total points for the current month. The scope is automatically set to teams — you do not need to specify it.
 
 <Tip>
   Run `/teamranking` after every event so the whole group can see the updated standings while the excitement is still fresh. Pair it with `/ranking` to show individual and team results back to back.

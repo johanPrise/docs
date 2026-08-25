@@ -1,5 +1,5 @@
 ---
-title: "Approving and Rejecting Scores in the Scory Web App"
+title: "How to Approve and Reject Scores in the Scory Web App"
 sidebarTitle: "Score Approval"
 description: "Group admins can approve or reject pending scores from the Score Approval page, keeping the leaderboard accurate and preventing unauthorized entries."
 ---
@@ -40,6 +40,7 @@ When a Scory group requires admin approval for new scores, every score submitted
 | `pending` | Submitted but not yet reviewed by an admin |
 | `approved` | Accepted — counts in all rankings and reports |
 | `rejected` | Declined by an admin — excluded from rankings |
+| `deleted` | Removed by the creator or an admin — no longer visible in history views |
 
 <Warning>
   Rejected scores are **not deleted**. They remain in the group's score history with `rejected` status so there is a full audit trail. They do not appear in rankings or leaderboard calculations, but they can still be seen in history views.

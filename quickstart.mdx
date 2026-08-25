@@ -1,7 +1,7 @@
 ---
-title: "Get Started with Scory in Your Telegram Group"
+title: "Get Started with Scory in Your Telegram Group Chat"
 sidebarTitle: "Quick Start"
-description: "Add Scory to a Telegram group, set up your first activity, record scores, and view the leaderboard in under 5 minutes."
+description: "Add Scory to a Telegram group, create your first activity, record scores, and view the live leaderboard — all in under 5 minutes."
 ---
 
 This guide walks you through everything you need to go from a plain Telegram group to a fully working score-tracking setup. By the end you will have an activity defined, a score recorded, and a live leaderboard visible to every group member — in under five minutes.
@@ -41,10 +41,10 @@ This guide walks you through everything you need to go from a plain Telegram gro
     Activities are the categories you score against — Basketball, Chess, a quiz night, anything you like. Create one with:
 
     ```text
-    /createactivity Basketball "Weekly pickup game"
+    /createactivity Basketball Weekly pickup game
     ```
 
-    The first argument is the activity name (no spaces — use a single word or `CamelCase`). The optional second argument is a description shown when you list activities.
+    The first token is the activity name (no spaces — use a single word or `CamelCase`). Everything that follows is treated as the optional description shown when you list activities.
 
     Scory confirms creation:
 
@@ -126,3 +126,18 @@ Now that you have the basics running, here are the most useful things to set up 
 - **Teams** — Use `/createteam` and `/addtoteam` to group players and run team leaderboards alongside individual ones.
 - **Reports** — Use `/report 7d`, `/report 30d`, or `/report all` to generate a readable summary of group activity for any time window.
 - **Timers** — Use `/starttimer Round1 5` to start a 5-minute countdown that notifies the group when time expires.
+
+<CardGroup cols={2}>
+  <Card title="All Bot Commands" icon="robot" href="/bot/commands">
+    Full reference for every command — syntax, arguments, and examples.
+  </Card>
+  <Card title="Activities" icon="list" href="/concepts/activities">
+    Learn how to structure your activity catalogue with sub-activities and categories.
+  </Card>
+  <Card title="Teams" icon="users" href="/concepts/teams">
+    Set up teams, manage membership, and track collective rankings.
+  </Card>
+  <Card title="Reports" icon="chart-bar" href="/bot/reports">
+    Generate readable group summaries for any time period.
+  </Card>
+</CardGroup>

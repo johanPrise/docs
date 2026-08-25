@@ -1,5 +1,5 @@
 ---
-title: "Scory REST API Overview and Base URL"
+title: "Scory REST API — Overview, Base URL, and Resources"
 sidebarTitle: "Overview"
 description: "Explore the Scory REST API to query groups, activities, scores, teams, and rankings programmatically — the same API that powers the web app."
 ---
@@ -43,7 +43,11 @@ The table below lists every top-level resource group available in the API.
 | `/activities` | Create, list, and delete scoring activities and sub-activities |
 | `/scores` | Record, approve, reject, delete, and rank scores |
 | `/teams` | Create teams, manage members, and retrieve team statistics |
-| `/mobile` | Aggregated endpoints optimised for the Mini App dashboard |
+| `/mobile` | Aggregated endpoints for the Mini App: home dashboard (with group stats and personal stats), rankings, activities, and teams |
+
+<Note>
+  There is no separate `/api/stats` endpoint. Group-wide statistics and personal stats are returned by `GET /api/mobile/home` — see the [Mobile API](/api/mobile) page for the full response shape.
+</Note>
 
 ## Error Format
 
