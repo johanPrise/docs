@@ -1,0 +1,44 @@
+---
+title: "Scory Web App: Dashboard for Telegram Score Tracking"
+sidebarTitle: "Overview"
+description: "Open Scory's Telegram Mini App to browse your dashboard, rankings, activities, and teams — no separate login needed, everything synced with your group."
+---
+
+The Scory web app is a **Telegram Mini App** that opens directly inside Telegram — no external browser, no separate account, and no spreadsheet. It gives you a richer, visual interface for everything you already manage through bot commands: scores, rankings, activities, and teams. Your Telegram identity authenticates you automatically the moment the app launches, so you land straight on your group's live data.
+
+## Opening the Web App
+
+Run `/app` in any Scory-enabled group chat. The bot replies with a button — tap it to launch the web app inline inside Telegram. The app reads your Telegram `initData` to identify you and selects the group context automatically.
+
+<Note>
+  The web app requires a **group context** to display data. If you belong to multiple Scory groups, use the group selector at the top of the screen to switch between them. Each group's scores, rankings, teams, and activities are fully isolated.
+</Note>
+
+## Pages at a Glance
+
+<CardGroup cols={2}>
+  <Card title="Dashboard" icon="gauge-high">
+    Your personal overview: total points, current rank, recent scores, group-wide stats, and a top-3 leaderboard snapshot.
+  </Card>
+  <Card title="Rankings" icon="trophy">
+    Filter the leaderboard by period (week, month, year, or all-time), scope (individual or team), and activity. See up to 30 ranked participants at once.
+  </Card>
+  <Card title="Activities" icon="list-check">
+    Browse, search, and filter every activity in your group. Create new activities and add sub-activities (variants) with their own max score directly from the app.
+  </Card>
+  <Card title="Teams" icon="users">
+    View all teams in the group with member count, total points, and activity stats. Create a new team or join one using an invite code.
+  </Card>
+</CardGroup>
+
+## Additional Pages
+
+Beyond the four main sections, the web app also includes:
+
+- **Profile** — view and update your Scory display name.
+- **Score Approval** — group admins can approve or reject pending scores from a dedicated queue.
+- **Help** — a quick reference guide to every section and the most-used bot commands.
+
+## Authentication
+
+Authentication is fully automatic. When the app opens, it sends your Telegram `initData` to the Scory API. If this is your first session, a JWT token is issued and stored locally for subsequent requests. You never enter a password or create a separate login.

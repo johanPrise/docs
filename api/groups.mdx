@@ -1,0 +1,101 @@
+---
+title: "Groups API: List and Retrieve Telegram Group Data"
+sidebarTitle: "Groups"
+description: "List every Telegram group you belong to that has Scory installed, and retrieve full details for any individual group by its Telegram chat ID."
+---
+
+The Groups endpoints let you discover which Telegram groups have Scory active and retrieve per-group metadata. Every group is identified by its Telegram `chatId` — the numeric ID Telegram assigns to each chat. All requests require a `Authorization: Bearer <token>` header.
+
+---
+
+## GET /api/groups
+
+Return all Telegram groups that the authenticated user is a member of and that have Scory installed. Use this endpoint to populate a group-selector UI or to resolve the `chatId` you need for other API calls.
+
+<Note>
+  There are no query parameters for this endpoint. The response list is scoped to the authenticated user automatically.
+</Note>
+
+### Response fields
+
+<ResponseField name="groups" type="array">
+  List of groups the user belongs to.
+  <Expandable title="group object fields">
+    <ResponseField name="id" type="string">Internal Scory group ID (UUID).</ResponseField>
+    <ResponseField name="chatId" type="string">Telegram chat ID for this group (may be negative for supergroups).</ResponseField>
+    <ResponseField name="title" type="string">Group display name as set in Telegram.</ResponseField>
+    <ResponseField name="type" type="string">Telegram chat type — e.g. `group`, `supergroup`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl https://api.scory.app/api/groups \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "groups": [
+    {
+      "id": "clx1group001aabbcc",
+      "chatId": "-1001234567890",
+      "title": "Friday Night Trivia",
+      "type": "supergroup"
+    },
+    {
+      "id": "clx1group002ddeeff",
+      "chatId": "-1009876543210",
+      "title": "Office Leaderboard",
+      "type": "group"
+    }
+  ]
+}
+```
+</CodeGroup>
+
+---
+
+## GET /api/groups/:chatId
+
+Retrieve the full details for a single group identified by its Telegram `chatId`. The authenticated user must be a member of that group; otherwise the request is rejected with `403 Forbidden`.
+
+### Path parameters
+
+<ParamField path="chatId" type="string" required>
+  The Telegram chat ID of the group. For supergroups this is typically a large negative number (e.g. `-1001234567890`). URL-encode the value when building the request URL.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="group" type="object">
+  Detailed group record.
+  <Expandable title="group fields">
+    <ResponseField name="id" type="string">Internal Scory group ID (UUID).</ResponseField>
+    <ResponseField name="chatId" type="string">Telegram chat ID.</ResponseField>
+    <ResponseField name="title" type="string">Group display name from Telegram.</ResponseField>
+    <ResponseField name="type" type="string">Telegram chat type — `group` or `supergroup`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/groups/-1001234567890" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "group": {
+    "id": "clx1group001aabbcc",
+    "chatId": "-1001234567890",
+    "title": "Friday Night Trivia",
+    "type": "supergroup"
+  }
+}
+```
+</CodeGroup>
+
+<Warning>
+  If the authenticated user is not a member of the requested group, the API returns `403 Forbidden`. Ensure the user has joined the group in Telegram before calling this endpoint.
+</Warning>

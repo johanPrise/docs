@@ -1,0 +1,57 @@
+---
+title: "Scory Bot Command Reference for Telegram"
+sidebarTitle: "All Commands"
+description: "A complete reference for every Scory bot command — syntax, parameters, and what each command does in your Telegram group."
+---
+
+Scory's bot lives right inside your Telegram group, so you never need to leave the conversation to record a score, check a ranking, or kick off a timer. Every command follows the same pattern: type a `/` followed by the command name, add any required arguments separated by spaces, and send. The bot responds instantly in the chat.
+
+<Note>
+  All commands work in both **group chats** and **private chat** with the bot. When used in a group, data is always scoped to that group. When used in a private chat, the bot operates on the group you most recently linked via `/start`.
+</Note>
+
+<Tip>
+  Arguments with spaces do **not** need quotes — just type them after the command name, separated by spaces. For example, `/createactivity Weekly Blitz Chess Tournament` creates an activity named `Weekly` with the description `Blitz Chess Tournament`.
+</Tip>
+
+## Full Command Table
+
+| Command | Syntax | Description |
+|---|---|---|
+| `/start` | `/start` | Initialize your Scory profile and link your Telegram account. Run this once before using any other command. |
+| `/help` | `/help` | Display the full list of available commands with short descriptions. |
+| `/app` | `/app` | Open the Scory companion web app (Telegram Mini App) for a full dashboard view. |
+| `/activities` | `/activities` | List all activities created in this group, including their sub-activities. |
+| `/createactivity` | `/createactivity name [description]` | Create a new scoring activity. The `description` is optional. |
+| `/addsubactivity` | `/addsubactivity ActivityName SubName [maxScore] [description]` | Add a sub-activity (variant) to an existing activity. `maxScore` defaults to 100 if omitted. |
+| `/history` | `/history` | Show the last 10 scores recorded in the group, newest first. |
+| `/score` | `/score @user activity points [comment]` | Record a score for a user on a given activity. `comment` is optional. |
+| `/ranking` | `/ranking [activity]` | Display the top-10 individual leaderboard for the current month. Filter by activity name if provided. |
+| `/stats` | `/stats [activity]` | Show group statistics: total scores, total points, number of activities, and number of teams. |
+| `/createteam` | `/createteam name [description]` | Create a new team. The creator is automatically added as team admin. |
+| `/addtoteam` | `/addtoteam @user TeamName` | Add a member to an existing team. The target user must have run `/start`. |
+| `/teamranking` | `/teamranking` | Show the top-10 team leaderboard for the current month. |
+| `/report` | `/report [7d\|30d\|all]` | Generate a human-readable group report for the chosen period. Defaults to `7d`. |
+| `/export` | `/export [scores\|activities\|teams] [7d\|30d\|all]` | Legacy report command kept for backward compatibility. Generates the same readable report as `/report`. |
+| `/deleteactivity` | `/deleteactivity name` | Delete an activity. Only the creator or a group admin can do this. |
+| `/deleteteam` | `/deleteteam name` | Delete a team. Only the creator or a group admin can do this. |
+| `/deletescore` | `/deletescore score_id` | Delete a specific score by its ID. Find the ID in the Scory web app. |
+| `/starttimer` | `/starttimer name duration_minutes` | Start a named countdown timer. The bot posts a notification when the timer expires. |
+| `/stoptimer` | `/stoptimer [name]` | Stop a running timer by name. If `name` is omitted, the most recent active timer is stopped and its elapsed time is shown. |
+
+## Command Categories
+
+<CardGroup cols={2}>
+  <Card title="Scores & Rankings" icon="trophy">
+    `/score`, `/ranking`, `/stats`, `/history`, `/deletescore`
+  </Card>
+  <Card title="Activities" icon="list">
+    `/activities`, `/createactivity`, `/addsubactivity`, `/deleteactivity`
+  </Card>
+  <Card title="Teams" icon="users">
+    `/createteam`, `/addtoteam`, `/teamranking`, `/deleteteam`
+  </Card>
+  <Card title="Reports & Timers" icon="chart-bar">
+    `/report`, `/export`, `/starttimer`, `/stoptimer`
+  </Card>
+</CardGroup>

@@ -1,0 +1,49 @@
+---
+title: "Scory Frequently Asked Questions"
+sidebarTitle: "FAQ"
+description: "Answers to the most common questions about Scory — accounts, scoring, teams, the web app, and how the leaderboard works across groups."
+---
+
+Got a quick question about how Scory works? The answers below cover the most common topics — from getting started and managing scores to understanding sub-activities and the web app. If your question isn't here, check the [Troubleshooting](/help/troubleshooting) page or send `/help` in your group chat.
+
+<AccordionGroup>
+  <Accordion title="Do I need to create an account?">
+    No. Scory uses your existing Telegram identity — there is no sign-up form, email address, or password. Run `/start` in the group chat once to link your Telegram account to Scory, and you're ready to record scores immediately. The web app authenticates you automatically using the same Telegram identity every time it opens.
+  </Accordion>
+
+  <Accordion title="Can I use Scory in multiple groups?">
+    Yes. You can add the Scory bot to as many Telegram groups as you like. Each group maintains its own completely isolated set of scores, activities, teams, and rankings — data from one group never appears in another. In the web app, use the **group selector** at the top of the screen to switch between groups.
+  </Accordion>
+
+  <Accordion title="Who can record scores?">
+    Any group member who has run `/start` can submit scores using the `/score` command or the web app's score submission form. The target participant (the person a score is being recorded for) must also have run `/start` at least once so Scory can identify them.
+  </Accordion>
+
+  <Accordion title="Who can delete scores and activities?">
+    The **creator** of a score or activity can delete their own entry. A **group admin** can delete any score or activity in the group. Regular members cannot delete entries that belong to other participants.
+  </Accordion>
+
+  <Accordion title="Can I use Scory in a private chat?">
+    Some commands work in a private chat with the bot — for example `/start`, `/help`, and checking your personal stats. However, **scoring always requires a group context**: commands like `/score` and `/ranking` that reference group data will ask you to use them inside a group chat, or will require you to specify a group.
+  </Accordion>
+
+  <Accordion title="How often is the leaderboard updated?">
+    Rankings update automatically whenever a score is approved. In most cases the change appears within seconds. During periods of high activity there may be a brief processing delay before the latest scores are reflected — if the ranking looks stale, wait a moment and refresh the page or run `/ranking` again.
+  </Accordion>
+
+  <Accordion title="What is a sub-activity?">
+    A sub-activity is a **variant or discipline under a parent activity**, each with its own maximum possible score. For example, an "Athletics" activity might have sub-activities for "100m Sprint", "Long Jump", and "Javelin". When you record a score you can specify which sub-activity it belongs to, giving you finer-grained tracking without creating separate top-level activities.
+  </Accordion>
+
+  <Accordion title="How do I open the web app?">
+    Run `/app` in any Scory-enabled group chat. The bot replies with a button — tap it to launch the Scory web app inline inside Telegram. No external browser opens; the app runs as a Telegram Mini App within the Telegram interface.
+  </Accordion>
+
+  <Accordion title="What does /export do?">
+    `/export` is a legacy command kept for backward compatibility. It now generates the same human-readable summary report as `/report` — a formatted overview of scores and rankings for the group. If you're writing new workflows or automations, prefer `/report` for clarity.
+  </Accordion>
+
+  <Accordion title="Can teams compete across groups?">
+    No. Teams are scoped to the group they were created in and cannot be shared or compared across groups. A team's scores, members, and rankings exist only within their originating group. If you want parallel competitions, set up the same activity structure in each group independently.
+  </Accordion>
+</AccordionGroup>

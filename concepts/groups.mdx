@@ -1,0 +1,64 @@
+---
+title: "Understanding How Scory Groups Work in Telegram Chats"
+sidebarTitle: "Groups"
+description: "A Scory group is automatically created the first time anyone runs a bot command in a Telegram chat, giving every chat its own isolated scoreboard."
+---
+
+Every Telegram chat that uses Scory gets its own **group** — a self-contained workspace that holds the chat's activities, scores, teams, and leaderboards. You never need to sign up or configure anything in advance: Scory creates the group silently the first time any member runs a command, then keeps track of everyone who interacts with the bot from that point on.
+
+## How a group is created
+
+<Steps>
+  <Step title="Add Scory to your Telegram chat">
+    Invite the Scory bot to any group chat. Scory supports standard groups, supergroups, and channels.
+  </Step>
+  <Step title="Run your first command">
+    Have any member type `/start` or any other Scory command. Scory automatically registers the chat as a group and creates the member's profile in one step.
+  </Step>
+  <Step title="Start tracking">
+    The group is live. Add activities with `/createactivity`, record scores with `/score`, and view rankings with `/ranking` — all without any further setup.
+  </Step>
+</Steps>
+
+## Group identity
+
+Scory uses the Telegram **chat ID** as the unique identifier for each group. This ID never changes, even if the chat is renamed or converted from a group to a supergroup. The group's title is synced from Telegram each time a command is run, so it always stays current.
+
+## Membership
+
+Users become group members automatically the first time they interact with the bot inside the chat. Scory records each member's first interaction and most recent activity, so the web app dashboard can show you who has been active lately.
+
+Members can hold one of three roles:
+
+| Role | How it is assigned | What it allows |
+|---|---|---|
+| `member` | Automatic on first interaction | Record scores, view rankings, create activities and teams |
+| `admin` | Assigned by a group admin or creator | Approve or reject scores, delete any activity, team, or score |
+| `creator` | The user who first ran a command in the chat | Full admin access, cannot be removed by other admins |
+
+<Note>
+  Data is fully scoped to each group. Activities you create in one chat, scores you record there, and rankings that appear there are completely invisible to any other Scory group. If your community uses Scory in multiple chats, each chat has its own independent scoreboard.
+</Note>
+
+## Managing group data
+
+Use the following commands to inspect your group's current state:
+
+<CardGroup cols={2}>
+  <Card title="/activities" icon="list">
+    List all activities registered in this group, including any sub-activity variants.
+  </Card>
+  <Card title="/stats" icon="chart-bar">
+    Show aggregate stats for the group: total scores recorded, total points, number of activities, and number of teams.
+  </Card>
+  <Card title="/ranking" icon="trophy">
+    Display the current monthly leaderboard for all individual members.
+  </Card>
+  <Card title="/app" icon="window">
+    Open the Scory web app dashboard, which shows the full group overview including pending score approvals and member activity.
+  </Card>
+</CardGroup>
+
+## Web app access
+
+The companion web app gives group admins a richer view of the group: member lists, score history, approval queues, and downloadable reports. Open it any time with `/app` inside the chat or directly via the Telegram Mini App button. Authentication is handled automatically using Telegram's built-in identity — no separate login is required.

@@ -1,0 +1,80 @@
+---
+title: "Running In-Chat Countdown Timers with Scory"
+sidebarTitle: "Timers"
+description: "Start and stop named countdown timers directly in your Telegram group with Scory — great for timed rounds, sprints, and game intervals."
+---
+
+Timers let you chronometer an activity directly in the group chat without switching to a separate app. Start a named countdown before a round begins, and Scory will post a notification in the chat the moment it expires. Multiple timers can run simultaneously — each one is identified by a unique name so you always know which one fired.
+
+<Tip>
+  Give timers **descriptive names** when several may run at the same time. Names like `Sprint`, `Round1`, or `AliceVsBob` are far easier to manage than generic ones like `Timer1` — especially when you need to stop a specific one mid-run.
+</Tip>
+
+## Starting a Timer
+
+```
+/starttimer name duration_minutes
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `name` | ✅ | A name for the timer. Can be multiple words — the last token is always interpreted as the duration. |
+| `duration_minutes` | ✅ | How long the timer should run, in whole minutes. Must be a positive integer. |
+
+**Example — single-word name:**
+
+```
+/starttimer Sprint 2
+```
+
+**Example — multi-word name:**
+
+```
+/starttimer Round 1 Semifinal 5
+```
+
+The bot confirms immediately:
+
+```
+⏱ Timer started: Sprint
+Duration: 2 min
+```
+
+When the timer expires, the bot posts a notification in the chat automatically — no action needed from you.
+
+## Stopping a Timer Early
+
+```
+/stoptimer [name]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `name` | ❌ | The name of the timer to stop. If omitted, the most recently started active timer is stopped. |
+
+**Example — stop by name:**
+
+```
+/stoptimer Sprint
+```
+
+**Example — stop the most recent timer:**
+
+```
+/stoptimer
+```
+
+The bot confirms and shows how long the timer had been running:
+
+```
+⏹ Timer stopped: Sprint
+Elapsed time: 1 min
+```
+
+<Note>
+  Only the **person who started the timer** or a **group admin** can stop it. If you try to stop someone else's timer without admin rights, the bot will return a permission error.
+</Note>
+
+## Timer Expiry Notification
+
+When a timer reaches its full duration without being stopped, the bot automatically posts a message in the group chat to let everyone know the time is up. You don't need to be watching the chat — Scory handles the notification for you.

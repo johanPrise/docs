@@ -1,0 +1,104 @@
+---
+title: "Creating Teams and Tracking Group Scores in Scory"
+sidebarTitle: "Teams"
+description: "Create teams, add members, track collective scores on the team leaderboard, and manage teams with Scory's Telegram bot commands."
+---
+
+Teams let you move beyond individual competition and track collective performance. Group your chat members into squads, record scores on their behalf, and compare them on a dedicated team leaderboard — all without leaving Telegram. Teams are scoped to a single group chat, so the same person can be on different teams in different Scory groups.
+
+<Note>
+  The person who runs `/createteam` is automatically added to the team as its **admin**. Team admins and group admins can add or remove members and delete the team.
+</Note>
+
+<Warning>
+  Target users must have run `/start` at least once before they can be added to a team. The bot will return an error if the user isn't found in Scory's database.
+</Warning>
+
+## Creating a Team
+
+```
+/createteam name [description]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `name` | ✅ | The team name. Single words or short phrases work best. |
+| `description` | ❌ | Optional description. Everything after the first word is treated as the description. |
+
+**Example:**
+
+```
+/createteam RedSquad Friday night regulars
+```
+
+The bot confirms: `✅ Team created: RedSquad`
+
+## Adding a Member
+
+```
+/addtoteam @user TeamName
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `@user` | ✅ | Telegram username of the person to add (with or without `@`). |
+| `TeamName` | ✅ | The team name (case-insensitive). |
+
+**Example:**
+
+```
+/addtoteam @alice RedSquad
+```
+
+The bot confirms: `✅ alice added to RedSquad.`
+
+## Viewing the Team Leaderboard
+
+```
+/teamranking
+```
+
+This shows the top-10 teams ranked by total points for the current month:
+
+```
+🏆 Team Rankings
+
+#1 RedSquad: 215 pts
+#2 BlueForce: 180 pts
+#3 GreenWave: 142 pts
+```
+
+## Deleting a Team
+
+```
+/deleteteam name
+```
+
+**Example:**
+
+```
+/deleteteam RedSquad
+```
+
+Only the team creator or a group admin can delete a team. The bot confirms with `🗑 Team deleted: RedSquad`.
+
+<Warning>
+  Deleting a team removes it from the leaderboard permanently. Scores previously recorded by team members remain in the system but will no longer be attributed to the deleted team.
+</Warning>
+
+## End-to-End Team Flow
+
+<Steps>
+  <Step title="Create the team">
+    Run `/createteam TeamName` in the group. You're automatically added as team admin.
+  </Step>
+  <Step title="Add members">
+    Ask each participant to run `/start` if they haven't already. Then use `/addtoteam @user TeamName` for each member.
+  </Step>
+  <Step title="Record team scores">
+    Use the standard `/score` command to record scores for individual team members. Their points accumulate towards the team total automatically.
+  </Step>
+  <Step title="Check the team ranking">
+    Run `/teamranking` to see where your team stands on the leaderboard. Open `/app` for a more detailed breakdown by activity and time period.
+  </Step>
+</Steps>

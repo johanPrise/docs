@@ -1,0 +1,122 @@
+---
+title: "Recording and Deleting Scores with the Scory Bot"
+sidebarTitle: "Scores"
+description: "Learn how to record individual and sub-activity scores, view recent score history, and delete scores using Scory bot commands in Telegram."
+---
+
+Scores are the heartbeat of Scory. Every time someone performs in an activity — whether it's a basketball game, a chess match, or a sprint retrospective — you record the result directly in the Telegram chat with a single command. Scory stores the score, updates the rankings automatically, and keeps a full history so nothing gets lost.
+
+<Warning>
+  The target user **must have run `/start`** at least once in any Scory-connected chat before you can record a score for them. If the user is not found, the bot will tell you, and you can ask them to run `/start` first.
+</Warning>
+
+## Recording an Individual Score
+
+Use `/score` to award points to a specific user on a specific activity:
+
+```
+/score @user activity points [comment]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `@user` | ✅ | Telegram username of the score recipient (with or without `@`). |
+| `activity` | ✅ | Name of the activity (case-insensitive). |
+| `points` | ✅ | Integer point value to record. |
+| `comment` | ❌ | Optional note appended to the score entry. |
+
+**Example:**
+
+```
+/score @alice Basketball 42 great game
+```
+
+The bot confirms with a summary:
+
+```
+✅ Score added.
+
+👤 alice
+🏷 Basketball
+🔢 42 pts
+```
+
+## Recording a Sub-Activity Score
+
+When an activity has sub-activities (variants), use `/subscore` to record against a specific variant:
+
+```
+/subscore @user activity sub_activity points [comment]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `@user` | ✅ | Telegram username of the score recipient. |
+| `activity` | ✅ | Parent activity name (case-insensitive). |
+| `sub_activity` | ✅ | Sub-activity name (case-insensitive). |
+| `points` | ✅ | Integer point value. Validated against the sub-activity's `maxScore`. |
+| `comment` | ❌ | Optional note. |
+
+**Example:**
+
+```
+/subscore @bob Chess Blitz 18 brilliant opening
+```
+
+## Viewing Score History
+
+Run `/history` to see the 10 most recent scores recorded in the group:
+
+```
+/history
+```
+
+The bot responds with a list like:
+
+```
+📊 Last scores
+
+• alice - Basketball: 42 pts
+• bob - Chess: 18 pts
+• carol - Basketball: 35 pts
+```
+
+<Tip>
+  Run `/history` immediately after `/score` to confirm the score was recorded correctly. If anything looks off, note the score ID shown in the web app and use `/deletescore` to remove it.
+</Tip>
+
+## Deleting a Score
+
+To remove a score, you need its unique ID. Find it in the Scory web app under the score history view, then use:
+
+```
+/deletescore score_id
+```
+
+**Example:**
+
+```
+/deletescore clx4n2p0f0003ab1234567890
+```
+
+Only the person who originally awarded the score, or a group admin, can delete it. The bot confirms with `🗑 Score deleted.`
+
+## Typical Score Recording Flow
+
+<Steps>
+  <Step title="Ensure the player is registered">
+    Ask the participant to send `/start` in any chat with the Scory bot. This creates their profile and links their Telegram account.
+  </Step>
+  <Step title="Create an activity if needed">
+    If the activity doesn't exist yet, create it first with `/createactivity`. Run `/activities` to check what's already there.
+  </Step>
+  <Step title="Record the score">
+    Type `/score @username ActivityName points` and send. Use `/subscore` if you need to target a specific variant.
+  </Step>
+  <Step title="Confirm with history">
+    Run `/history` to verify the score appears at the top of the list.
+  </Step>
+  <Step title="Check the leaderboard">
+    Run `/ranking` or open `/app` to see how the new score affects standings.
+  </Step>
+</Steps>

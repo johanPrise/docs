@@ -1,0 +1,141 @@
+{
+  "projectType": "saas",
+  "projectName": "Scory",
+  "projectDescription": "A Telegram bot and companion web app for tracking scores, ranking participants, and managing teams within a group — no spreadsheet or whiteboard required.",
+  "theme": "almond",
+  "primaryColor": "#6c63ff",
+  "lightColor": "#1a1a2e",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/groups",
+              "concepts/activities",
+              "concepts/scores",
+              "concepts/teams",
+              "concepts/rankings"
+            ]
+          },
+          {
+            "group": "Using the Bot",
+            "pages": [
+              "bot/commands",
+              "bot/scores",
+              "bot/activities",
+              "bot/teams",
+              "bot/timers",
+              "bot/reports"
+            ]
+          },
+          {
+            "group": "Web App",
+            "pages": [
+              "webapp/overview",
+              "webapp/dashboard",
+              "webapp/score-approval"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/auth",
+              "api/groups",
+              "api/activities",
+              "api/scores",
+              "api/teams",
+              "api/mobile"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Telegram bot commands for all scoring and management actions",
+    "Individual and team leaderboards with period filters (7d / 30d / all)",
+    "Activity catalogue with sub-activities and per-activity rankings",
+    "Team creation, join-by-code, and team leaderboard",
+    "In-chat countdown timers started and stopped via bot commands",
+    "Human-readable group reports via /report (with legacy /export support)",
+    "React web app (Telegram Mini App) for a richer dashboard view",
+    "Score approval workflow — pending scores can be approved or rejected by admins",
+    "JWT + Telegram initData authentication for the REST API"
+  ],
+  "publicApiSurface": [
+    "GET /api/auth/me",
+    "POST /api/auth/telegram-login",
+    "PUT /api/auth/profile",
+    "GET /api/groups",
+    "GET /api/groups/:chatId",
+    "GET /api/activities/:id",
+    "GET /api/activities/:id/history",
+    "POST /api/activities",
+    "POST /api/activities/:id/subactivities",
+    "DELETE /api/activities/:id",
+    "DELETE /api/activities/:id/subactivities/:subId",
+    "GET /api/scores",
+    "POST /api/scores",
+    "PUT /api/scores/:id/approve",
+    "PUT /api/scores/:id/reject",
+    "DELETE /api/scores/:id",
+    "POST /api/teams",
+    "POST /api/teams/join",
+    "DELETE /api/teams/:id",
+    "GET /api/mobile/home",
+    "GET /api/mobile/rankings",
+    "GET /api/mobile/activities",
+    "GET /api/mobile/teams",
+    "GET /health",
+    "/start — initialise user profile",
+    "/help — list all commands",
+    "/activities — list group activities",
+    "/createactivity — create a new activity",
+    "/addsubactivity — add a sub-activity variant",
+    "/score — record a score for a user",
+    "/ranking — show individual leaderboard",
+    "/stats — show group/activity statistics",
+    "/createteam — create a team",
+    "/addtoteam — add a member to a team",
+    "/teamranking — show team leaderboard",
+    "/starttimer — start a countdown timer",
+    "/stoptimer — stop a running timer",
+    "/report — generate a readable group report",
+    "/export — legacy report command",
+    "/app — open the Scory web app",
+    "/history — view recent score history",
+    "/deletescore — delete a score by ID",
+    "/deleteactivity — delete an activity",
+    "/deleteteam — delete a team"
+  ]
+}

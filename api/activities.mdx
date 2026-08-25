@@ -1,0 +1,295 @@
+---
+title: "Activities API: Create, Fetch, and Delete Activities"
+sidebarTitle: "Activities"
+description: "Create and manage scoring activities in a group, attach sub-activities, and retrieve score history — all scoped to a Telegram chat."
+---
+
+Activities are the scoring categories in Scory — think "Sprint Review", "Quiz Round 3", or "Free Throw Challenge". Each activity belongs to a group (`chatId`) and can have nested sub-activities with individual maximum scores. All endpoints require a `Authorization: Bearer <token>` header.
+
+---
+
+## POST /api/activities
+
+Create a new activity inside a group. Only authenticated members of the specified group may create activities.
+
+### Request body
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID of the group the activity belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Short, human-readable name for the activity (e.g. `"Sprint Review"` or `"Trivia Round 1"`).
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional longer description of what this activity measures.
+</ParamField>
+
+<ParamField body="type" type="string">
+  Optional activity type string (e.g. `"quiz"`, `"sport"`, `"custom"`). Filters and reports can be scoped by type.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="activity" type="object">
+  The newly created activity record including its generated ID.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X POST https://api.scory.app/api/activities \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "chatId": "-1001234567890",
+    "name": "Sprint Review",
+    "description": "End-of-sprint demo scoring",
+    "type": "custom"
+  }'
+```
+
+```json Response
+{
+  "activity": {
+    "id": "clxact001aabbccdd",
+    "name": "Sprint Review",
+    "description": "End-of-sprint demo scoring",
+    "type": "custom",
+    "isActive": true,
+    "createdAt": "2024-06-01T10:00:00.000Z",
+    "updatedAt": "2024-06-01T10:00:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## GET /api/activities/:id
+
+Retrieve the full details of a single activity by its ID, scoped to a group.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The activity's Scory ID (UUID).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group that owns this activity.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="activity" type="object">
+  The activity record including sub-activities and stats.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/activities/clxact001aabbccdd?chatId=-1001234567890" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "activity": {
+    "id": "clxact001aabbccdd",
+    "name": "Sprint Review",
+    "description": "End-of-sprint demo scoring",
+    "type": "custom",
+    "isActive": true,
+    "subActivities": [],
+    "createdAt": "2024-06-01T10:00:00.000Z",
+    "updatedAt": "2024-06-01T10:00:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## GET /api/activities/:id/history
+
+Return the score history for a specific activity, ordered from newest to oldest. Use this to display a timeline of submissions.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The activity's Scory ID (UUID).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group that owns this activity.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Maximum number of score records to return. Defaults to a server-defined limit when omitted.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="scores" type="array">
+  List of score submissions for this activity, most recent first.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/activities/clxact001aabbccdd/history?chatId=-1001234567890&limit=10" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "scores": [
+    {
+      "id": "clxscr001xxyyzz",
+      "value": 85,
+      "maxPossible": 100,
+      "context": "individual",
+      "status": "approved",
+      "createdAt": "2024-06-10T14:30:00.000Z",
+      "user": { "id": "clxusr001", "name": "John Doe" },
+      "activity": { "id": "clxact001aabbccdd", "name": "Sprint Review" }
+    }
+  ]
+}
+```
+</CodeGroup>
+
+---
+
+## POST /api/activities/:id/subactivities
+
+Add a sub-activity to an existing parent activity. Sub-activities let you break a broader activity into individually scored components, each with its own optional maximum score.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The parent activity's Scory ID (UUID).
+</ParamField>
+
+### Request body
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Name of the sub-activity (e.g. `"Round 1"` or `"Technical Presentation"`).
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description for this sub-activity.
+</ParamField>
+
+<ParamField body="maxScore" type="number">
+  Maximum possible score for this sub-activity. Used to calculate normalised scores.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="subActivity" type="object">
+  The newly created sub-activity record.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X POST https://api.scory.app/api/activities/clxact001aabbccdd/subactivities \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "chatId": "-1001234567890",
+    "name": "Technical Presentation",
+    "description": "Score for technical quality",
+    "maxScore": 50
+  }'
+```
+
+```json Response
+{
+  "subActivity": {
+    "id": "clxsub001aabbcc",
+    "name": "Technical Presentation",
+    "description": "Score for technical quality",
+    "maxScore": 50,
+    "createdAt": "2024-06-01T11:00:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## DELETE /api/activities/:id
+
+Delete an activity and all of its associated data. This action is permanent.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The activity's Scory ID (UUID).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group that owns this activity.
+</ParamField>
+
+<CodeGroup>
+```bash Request
+curl -X DELETE "https://api.scory.app/api/activities/clxact001aabbccdd?chatId=-1001234567890" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "deleted": true
+}
+```
+</CodeGroup>
+
+<Warning>
+  Deleting an activity also removes all associated scores and sub-activities. This operation cannot be undone.
+</Warning>
+
+---
+
+## DELETE /api/activities/:id/subactivities/:subId
+
+Delete a single sub-activity from its parent activity.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The parent activity's Scory ID (UUID).
+</ParamField>
+
+<ParamField path="subId" type="string" required>
+  The sub-activity's Scory ID (UUID). URL-encode this value when building the request URL.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<CodeGroup>
+```bash Request
+curl -X DELETE "https://api.scory.app/api/activities/clxact001aabbccdd/subactivities/clxsub001aabbcc?chatId=-1001234567890" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "deleted": true
+}
+```
+</CodeGroup>

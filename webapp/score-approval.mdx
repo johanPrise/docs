@@ -1,0 +1,56 @@
+---
+title: "Approving and Rejecting Scores in the Scory Web App"
+sidebarTitle: "Score Approval"
+description: "Group admins can approve or reject pending scores from the Score Approval page, keeping the leaderboard accurate and preventing unauthorized entries."
+---
+
+When a Scory group requires admin approval for new scores, every score submitted — whether via the bot or the web app — enters a `pending` state before it counts in the rankings. The Score Approval page in the web app is where group admins review that queue and decide whether each score stands or gets rejected. This keeps your leaderboard clean and trustworthy without slowing down the day-to-day flow of score submission.
+
+<Note>
+  Only **group admins** can approve or reject scores. The score's original creator can also see their own pending entries, but only admins can action them. If you open the Score Approval page without admin rights, you'll see a permission-denied message.
+</Note>
+
+## Approving or Rejecting a Pending Score
+
+<Steps>
+  <Step title="Open the web app">
+    Run `/app` in the group chat and tap the button the bot sends to launch the Scory web app inside Telegram.
+  </Step>
+  <Step title="Navigate to Score Approval">
+    Tap **Score Approval** in the navigation menu. The page loads the full queue of pending scores for the selected group, showing the total count, combined points at stake, and how many are team scores.
+  </Step>
+  <Step title="Review each pending score">
+    Each score card displays:
+    - The **participant or team name**
+    - The **activity** (and sub-activity if applicable)
+    - The **score value** out of the maximum possible
+    - A **timestamp** and context label (player score or team score)
+    - Any **comment** left by the submitter
+  </Step>
+  <Step title="Approve or reject">
+    - **Approve** — tap the **Approve** button on a card. The score moves from `pending` to `approved` immediately and starts counting in the rankings.
+    - **Reject** — tap the **Reject** button. A panel slides up asking for a rejection reason. Enter the reason and tap **Reject** to confirm. The score is marked `rejected` and removed from the pending queue.
+  </Step>
+</Steps>
+
+## Score Statuses Explained
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | Submitted but not yet reviewed by an admin |
+| `approved` | Accepted — counts in all rankings and reports |
+| `rejected` | Declined by an admin — excluded from rankings |
+
+<Warning>
+  Rejected scores are **not deleted**. They remain in the group's score history with `rejected` status so there is a full audit trail. They do not appear in rankings or leaderboard calculations, but they can still be seen in history views.
+</Warning>
+
+## Metrics at the Top of the Page
+
+The approval page header shows three summary tiles for the current pending queue:
+
+- **Scores** — total number of items waiting for review
+- **Points** — combined point value across all pending scores
+- **Teams** — how many of the pending entries are team scores (as opposed to individual player scores)
+
+Use these numbers to quickly gauge the volume of work before you start reviewing individual cards.

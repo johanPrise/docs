@@ -1,0 +1,90 @@
+---
+title: "Scory REST API Overview and Base URL"
+sidebarTitle: "Overview"
+description: "Explore the Scory REST API to query groups, activities, scores, teams, and rankings programmatically — the same API that powers the web app."
+---
+
+The Scory REST API is the same API that powers the companion web app — every feature you see in the Scory Mini App is backed by these endpoints. You can use it to query groups, list activities, record scores, manage teams, and pull rankings without ever touching a spreadsheet. All requests and responses use JSON, and most endpoints require a valid JWT obtained via Telegram authentication.
+
+## Base URL
+
+```
+https://your-scory-instance.com/api
+```
+
+Replace `your-scory-instance.com` with the hostname of your Scory deployment. All endpoint paths below are relative to this base URL.
+
+<Note>
+  The Scory REST API is the same API the web app uses under the hood. Any feature available in the Scory Mini App is accessible through these endpoints.
+</Note>
+
+## Request Format
+
+Send all request bodies as JSON and include the appropriate `Content-Type` header:
+
+```http
+Content-Type: application/json
+```
+
+All responses are returned as JSON objects.
+
+## Authentication
+
+All endpoints require a valid `Authorization: Bearer <token>` header **except** the health check at `/health` and the login endpoint at `/auth/telegram-login`. Obtain a token by authenticating with Telegram's `initData` — see the [Authentication](/api/authentication) page for the full flow.
+
+## Resources
+
+The table below lists every top-level resource group available in the API.
+
+| Prefix | Description |
+|---|---|
+| `/auth` | Authenticate with Telegram, retrieve your profile, and update display name |
+| `/groups` | List and inspect the Telegram groups Scory is active in |
+| `/activities` | Create, list, and delete scoring activities and sub-activities |
+| `/scores` | Record, approve, reject, delete, and rank scores |
+| `/teams` | Create teams, manage members, and retrieve team statistics |
+| `/mobile` | Aggregated endpoints optimised for the Mini App dashboard |
+
+## Error Format
+
+When a request fails, the API returns a JSON body alongside the relevant HTTP status code:
+
+```json
+{
+  "message": "Authentification Scory v2 requise",
+  "statusCode": 401
+}
+```
+
+Common status codes you will encounter:
+
+| Code | Meaning |
+|---|---|
+| `400` | Bad request — check your request body or query parameters |
+| `401` | Unauthorized — token is missing, expired, or invalid |
+| `403` | Forbidden — you do not have permission for this resource |
+| `404` | Not found — the requested resource does not exist |
+| `500` | Internal server error |
+
+## Endpoint Groups
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api/authentication">
+    Log in with Telegram `initData`, retrieve your profile, and update your display name.
+  </Card>
+  <Card title="Groups" icon="users" href="/api/groups">
+    List the Telegram groups Scory is active in and inspect group details.
+  </Card>
+  <Card title="Activities" icon="trophy" href="/api/activities">
+    Create and manage scoring activities, including sub-activities for granular tracking.
+  </Card>
+  <Card title="Scores" icon="chart-bar" href="/api/scores">
+    Record scores, approve or reject pending entries, and pull ranked leaderboards.
+  </Card>
+  <Card title="Teams" icon="people-group" href="/api/teams">
+    Create teams, add or remove members, and view per-team statistics.
+  </Card>
+  <Card title="Mobile / Dashboard" icon="mobile" href="/api/mobile">
+    Aggregated endpoints that power the Mini App home screen and rankings view.
+  </Card>
+</CardGroup>

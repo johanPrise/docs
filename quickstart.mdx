@@ -1,47 +1,128 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Scory in Your Telegram Group"
+sidebarTitle: "Quick Start"
+description: "Add Scory to a Telegram group, set up your first activity, record scores, and view the leaderboard in under 5 minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+This guide walks you through everything you need to go from a plain Telegram group to a fully working score-tracking setup. By the end you will have an activity defined, a score recorded, and a live leaderboard visible to every group member — in under five minutes.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+<Note>
+  All of the commands below work directly in the group chat where you added Scory. Every member of the group can run them; no special permissions are required to record scores or view rankings.
+</Note>
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Add Scory to your group">
+    Open Telegram and search for the Scory bot by its username. Open the bot's profile and tap **Add to Group**, then select the group you want to use.
 
-    ```bash
-    npm install your-package
-    ```
+    When prompted for permissions, grant the bot **administrator** access. This allows Scory to read messages and post replies in the group chat.
+
+    Once added, the bot will be visible in the group's member list and is ready to receive commands.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
+  <Step title="Initialise your profile">
+    Send the following command in the group chat (or in a private message to the bot):
+
+    ```text
+    /start
     ```
+
+    Scory creates your player profile and links it to your Telegram account. You will receive a confirmation message:
+
+    ```
+    ✅ Profil Scory prêt.
+
+    Tape /help pour voir les commandes ou /app pour ouvrir l'application.
+    ```
+
+    Every member who wants to appear in rankings or receive scores must run `/start` at least once.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
+  <Step title="Create your first activity">
+    Activities are the categories you score against — Basketball, Chess, a quiz night, anything you like. Create one with:
+
+    ```text
+    /createactivity Basketball "Weekly pickup game"
     ```
+
+    The first argument is the activity name (no spaces — use a single word or `CamelCase`). The optional second argument is a description shown when you list activities.
+
+    Scory confirms creation:
+
+    ```
+    ✅ Activité créée: Basketball
+    ```
+
+    Run `/activities` at any time to list all activities defined for the group.
+  </Step>
+
+  <Step title="Record a score">
+    Once an activity exists and the target player has run `/start`, record a score with:
+
+    ```text
+    /score @alice Basketball 42
+    ```
+
+    The format is `/score @username ActivityName points`. You can append an optional comment at the end:
+
+    ```text
+    /score @alice Basketball 42 Hat-trick in the final quarter
+    ```
+
+    Scory replies with a confirmation showing the player name, activity, and point value.
+
+    <Warning>
+      The target player must have run `/start` at least once before you can record a score for them. If they haven't, Scory will prompt you to ask them to initialise their profile first.
+    </Warning>
+  </Step>
+
+  <Step title="Check the leaderboard">
+    View the current ranking for all activities:
+
+    ```text
+    /ranking
+    ```
+
+    Or filter by a specific activity:
+
+    ```text
+    /ranking Basketball
+    ```
+
+    Scory returns the top ten players for the current month, with 🥇 🥈 🥉 medals for the top three:
+
+    ```
+    🏆 Classement
+
+    🥇 alice: 42 pts
+    🥈 bob: 38 pts
+    🥉 carol: 21 pts
+    ```
+
+    To see team rankings instead of individual rankings, use `/teamranking`.
+  </Step>
+
+  <Step title="Open the web app">
+    For a richer visual dashboard with charts, filters, and team management tools, send:
+
+    ```text
+    /app
+    ```
+
+    In a group chat, Scory sends a button that opens a private conversation with the bot where you can launch the full Telegram Mini App. In a private chat with the bot, it opens the web dashboard directly.
+
+    The web app authenticates you automatically using your Telegram identity — no password or separate login needed.
   </Step>
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Type `/help` at any time in the group chat to get a quick reference of every available command, including syntax and argument descriptions, without leaving Telegram.
 </Tip>
+
+## What to explore next
+
+Now that you have the basics running, here are the most useful things to set up next:
+
+- **Sub-activities** — Use `/addsubactivity Basketball Freethrows 10` to add variants within an activity and track sub-scores separately.
+- **Teams** — Use `/createteam` and `/addtoteam` to group players and run team leaderboards alongside individual ones.
+- **Reports** — Use `/report 7d`, `/report 30d`, or `/report all` to generate a readable summary of group activity for any time window.
+- **Timers** — Use `/starttimer Round1 5` to start a 5-minute countdown that notifies the group when time expires.

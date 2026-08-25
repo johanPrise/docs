@@ -1,0 +1,93 @@
+---
+title: "Generate Group Score Reports with the Scory Bot"
+sidebarTitle: "Reports"
+description: "Generate human-readable score summaries for your Telegram group with /report, filter by time period, and open the full dashboard via /app."
+---
+
+Reports give your group a bird's-eye view of performance without anyone having to crunch numbers manually. Ask Scory for a summary and it assembles a formatted standings snapshot — top players, team scores, and activity breakdowns — right in the chat. Reports are generated asynchronously, so you get an immediate acknowledgment and the full report follows within seconds.
+
+<Tip>
+  Run `/report all` at the **end of a season or competition** for a complete standings summary covering every score ever recorded in the group. It's the fastest way to crown a champion.
+</Tip>
+
+## Generating a Report
+
+```
+/report [7d|30d|all]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `7d` | ❌ | Scores from the last 7 days. **Default** if no period is specified. |
+| `30d` | ❌ | Scores from the last 30 days. |
+| `all` | ❌ | All scores ever recorded in this group. |
+
+**Examples:**
+
+```
+/report
+```
+
+```
+/report 30d
+```
+
+```
+/report all
+```
+
+After you send the command, the bot replies immediately with a confirmation:
+
+```
+📊 Report for 7d in preparation...
+```
+
+The full formatted report follows shortly in the same chat.
+
+## Interactive Scope and Period Buttons
+
+The report message includes **inline keyboard buttons** that let anyone in the group switch to a different time period or scope without typing another command. Tap a button — for example **30d** or **All time** — and Scory queues a fresh report with the new parameters and posts it as a reply.
+
+## Legacy Export Command
+
+```
+/export [scores|activities|teams] [7d|30d|all]
+```
+
+<Note>
+  `/export` is kept for **backward compatibility**. It now generates the same human-readable report as `/report` — CSV file exports are no longer produced. The `scores`, `activities`, and `teams` scope arguments are accepted but all produce a unified summary report.
+</Note>
+
+**Examples:**
+
+```
+/export scores 30d
+```
+
+```
+/export teams all
+```
+
+The bot confirms:
+
+```
+📦 CSV export replaced by a readable report.
+Report teams all in preparation...
+```
+
+## Opening the Full Dashboard
+
+For a richer, interactive view — including filterable charts, per-activity breakdowns, and historical trends — open the Scory web app directly from the chat:
+
+```
+/app
+```
+
+<CardGroup cols={2}>
+  <Card title="/report" icon="file-lines">
+    Quick text summary in the chat. Best for fast check-ins during or after an event.
+  </Card>
+  <Card title="/app" icon="chart-line">
+    Full web dashboard with charts, filters, and team/activity drill-downs.
+  </Card>
+</CardGroup>

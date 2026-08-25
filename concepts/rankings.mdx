@@ -1,0 +1,96 @@
+---
+title: "How Leaderboards and Rankings Work in Scory Bot Groups"
+sidebarTitle: "Rankings"
+description: "Rankings aggregate scores per group into a live leaderboard. Filter by period, scope, or activity to zero in on exactly who is leading and when."
+---
+
+**Rankings** are the live leaderboards that Scory builds from the scores recorded in your group. Instead of summing raw scores on the fly every time someone asks, Scory pre-computes and caches ranking snapshots so the bot can respond instantly even in busy groups. The snapshot for each combination of scope, period, and activity is updated automatically whenever new scores are added.
+
+## Scopes
+
+Rankings come in two scopes that are always kept completely separate:
+
+<CardGroup cols={2}>
+  <Card title="Individual" icon="user-group">
+    Ranks each group member by their total points. Use `/ranking` to display the individual leaderboard.
+  </Card>
+  <Card title="Team" icon="users-rectangle">
+    Ranks each team by the collective points awarded to the team. Use `/teamranking` to display the team leaderboard.
+  </Card>
+</CardGroup>
+
+## Period filters
+
+Every ranking snapshot is scoped to a time period. The default period for both `/ranking` and `/teamranking` is **month** (current calendar month).
+
+| Period key | Covers |
+|---|---|
+| `day` | Today (midnight to now) |
+| `week` | Current ISO calendar week |
+| `month` | Current calendar month (default) |
+| `year` | Current calendar year |
+| `all` | All time — every approved score ever recorded |
+
+To see the all-time individual leaderboard, use:
+
+```text
+/ranking all
+```
+
+<Tip>
+  Use `/ranking all` at the end of a season or competition to reveal the all-time champion. It's a great moment to share in the chat before resetting for a new season.
+</Tip>
+
+## Filtering by activity
+
+Pass an activity name as the argument to `/ranking` to restrict the leaderboard to scores from that activity only:
+
+```text
+/ranking activity_name
+```
+
+**Examples:**
+
+```text
+/ranking Chess
+/ranking Athletics
+```
+
+If you omit the activity name, Scory shows a combined ranking across all activities. Activity names are matched case-insensitively, so `/ranking chess` and `/ranking Chess` return the same result.
+
+## How the bot displays rankings
+
+Scory shows the top 10 participants with medal icons for the first three places:
+
+```
+🏆 Ranking
+
+🥇 Alice: 340 pts
+🥈 Bob: 290 pts
+🥉 Carol: 215 pts
+#4 Dave: 180 pts
+...
+```
+
+For teams, the same format applies with team names in place of usernames.
+
+## How snapshots work
+
+Rankings are stored as **pre-computed snapshots** in the database. Each snapshot covers one unique combination of group, scope, period, and activity. When you run `/ranking`, Scory reads the existing snapshot rather than running a live aggregation query — this keeps response times fast regardless of how many scores your group has accumulated.
+
+Snapshots are regenerated automatically when:
+- A new score is approved.
+- A score is deleted.
+- The ranking service detects that the current snapshot has expired.
+
+<Note>
+  There may be a brief lag between adding a score and seeing it reflected in `/ranking` — typically a few seconds — while the background job regenerates the affected snapshots. If the leaderboard looks stale immediately after recording a score, wait a moment and run `/ranking` again.
+</Note>
+
+## Viewing rankings in the web app
+
+The web app provides a richer ranking view with filtering controls, historical period comparisons, and per-activity breakdowns. Open it with `/app` or via the Telegram Mini App button. Rankings in the web app draw from the same snapshot data as the bot, so the numbers are always consistent.
+
+<Tip>
+  Combine `/ranking` for the overall standings with `/ranking ActivityName` for a per-activity deep-dive. Posting both to the group chat after an event gives members a complete picture of the competition.
+</Tip>

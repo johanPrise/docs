@@ -1,0 +1,359 @@
+---
+title: "Mobile API: Dashboard Data for the Scory Web App"
+sidebarTitle: "Mobile API"
+description: "Fetch optimised dashboard data, rankings, paginated activities, and teams for the Scory Telegram Mini App and companion web interface."
+---
+
+The Mobile API serves the Scory Telegram Mini App and companion web app with pre-aggregated, display-ready responses. Each endpoint returns exactly the data a screen needs in one round-trip, avoiding multiple individual calls. All endpoints require a `Authorization: Bearer <token>` header and scope their data to the group identified by `chatId`.
+
+---
+
+## GET /api/mobile/home
+
+Return a complete dashboard snapshot for a group: group metadata, aggregate statistics, the authenticated user's personal stats, the five most recent approved scores, and the current top-three monthly ranking. Use this as your app's initial data load on the home screen.
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group to load.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="group" type="object">
+  Basic group metadata.
+  <Expandable title="group fields">
+    <ResponseField name="id" type="string">Internal Scory group ID.</ResponseField>
+    <ResponseField name="chatId" type="string">Telegram chat ID.</ResponseField>
+    <ResponseField name="title" type="string">Group display name from Telegram.</ResponseField>
+    <ResponseField name="type" type="string">Telegram chat type — `group` or `supergroup`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  Aggregate group-wide statistics.
+  <Expandable title="stats fields">
+    <ResponseField name="totalScores" type="number">Total number of approved scores across all activities.</ResponseField>
+    <ResponseField name="totalActivities" type="number">Total number of activities created in this group.</ResponseField>
+    <ResponseField name="totalTeams" type="number">Total number of teams in this group.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="userStats" type="object">
+  Personal statistics for the authenticated user within this group.
+  <Expandable title="userStats fields">
+    <ResponseField name="totalScore" type="number">Sum of all approved raw scores for this user.</ResponseField>
+    <ResponseField name="normalizedTotal" type="number">Sum of normalised (0–100) scores for this user.</ResponseField>
+    <ResponseField name="scoreCount" type="number">Number of approved scores submitted for this user.</ResponseField>
+    <ResponseField name="rank" type="number | null">Current monthly ranking position, or `null` if unranked.</ResponseField>
+    <ResponseField name="lastScoreAt" type="string | null">ISO 8601 timestamp of the user's most recent score, or `null`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="recentScores" type="array">
+  The five most recently approved scores in the group.
+  <Expandable title="score item fields">
+    <ResponseField name="id" type="string">Score ID.</ResponseField>
+    <ResponseField name="value" type="number">Raw score value.</ResponseField>
+    <ResponseField name="maxPossible" type="number">Maximum possible value.</ResponseField>
+    <ResponseField name="normalizedScore" type="number">Normalised score (0–100).</ResponseField>
+    <ResponseField name="context" type="string">`individual` or `team`.</ResponseField>
+    <ResponseField name="createdAt" type="string">ISO 8601 submission timestamp.</ResponseField>
+    <ResponseField name="activity" type="object">Linked activity `{ id, name }`.</ResponseField>
+    <ResponseField name="user" type="object | null">Submitting user `{ id, name }`, or `null` for team scores.</ResponseField>
+    <ResponseField name="team" type="object | null">Linked team `{ id, name }`, or `null` for individual scores.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="topRanking" type="array">
+  Top three individual ranked participants for the current month.
+  <Expandable title="ranking item fields">
+    <ResponseField name="id" type="string">User or team ID.</ResponseField>
+    <ResponseField name="name" type="string">Participant display name.</ResponseField>
+    <ResponseField name="normalizedTotal" type="number">Sum of normalised scores for the period.</ResponseField>
+    <ResponseField name="scoreCount" type="number">Number of scores in the period.</ResponseField>
+    <ResponseField name="rank" type="number">Ranking position (1 = first).</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="rankingGeneratedAt" type="string">
+  ISO 8601 timestamp indicating when the ranking snapshot was last computed.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/mobile/home?chatId=-1001234567890" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "group": {
+    "id": "clxgroup001",
+    "chatId": "-1001234567890",
+    "title": "Friday Night Trivia",
+    "type": "supergroup"
+  },
+  "stats": {
+    "totalScores": 142,
+    "totalActivities": 8,
+    "totalTeams": 3
+  },
+  "userStats": {
+    "totalScore": 610,
+    "normalizedTotal": 732.5,
+    "scoreCount": 9,
+    "rank": 2,
+    "lastScoreAt": "2024-06-10T14:30:00.000Z"
+  },
+  "recentScores": [
+    {
+      "id": "clxscr001",
+      "value": 90,
+      "maxPossible": 100,
+      "normalizedScore": 90,
+      "context": "individual",
+      "createdAt": "2024-06-10T14:30:00.000Z",
+      "activity": { "id": "clxact001", "name": "Trivia Round 6" },
+      "user": { "id": "clxusr001", "name": "Alice" },
+      "team": null
+    }
+  ],
+  "topRanking": [
+    { "id": "clxusr002", "name": "Bob", "normalizedTotal": 850, "scoreCount": 10, "rank": 1 },
+    { "id": "clxusr001", "name": "Alice", "normalizedTotal": 732.5, "scoreCount": 9, "rank": 2 },
+    { "id": "clxusr003", "name": "Charlie", "normalizedTotal": 680, "scoreCount": 8, "rank": 3 }
+  ],
+  "rankingGeneratedAt": "2024-06-10T12:00:00.000Z"
+}
+```
+</CodeGroup>
+
+---
+
+## GET /api/mobile/rankings
+
+Return a ranked list of participants (individuals or teams) for a configurable time period, optionally scoped to a single activity.
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<ParamField query="scope" type="string" default="individual">
+  Ranking scope: `individual` ranks users; `team` ranks teams. Defaults to `individual`.
+</ParamField>
+
+<ParamField query="period" type="string" default="month">
+  Time window for the ranking: `day`, `week`, `month`, `year`, or `all`. Defaults to `month`.
+</ParamField>
+
+<ParamField query="activityId" type="string">
+  Scope the ranking to a specific activity. Omit to include all activities.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="items" type="array">
+  Ordered list of ranking entries (position 1 first).
+  <Expandable title="ranking item fields">
+    <ResponseField name="id" type="string">User or team ID.</ResponseField>
+    <ResponseField name="name" type="string">Display name.</ResponseField>
+    <ResponseField name="normalizedTotal" type="number">Cumulative normalised score for the period.</ResponseField>
+    <ResponseField name="scoreCount" type="number">Number of scores in the period.</ResponseField>
+    <ResponseField name="rank" type="number">Position in the ranking.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="generatedAt" type="string">ISO 8601 timestamp of the ranking snapshot.</ResponseField>
+<ResponseField name="stale" type="boolean">Whether the snapshot was served from cache and may be slightly out of date.</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/mobile/rankings?chatId=-1001234567890&scope=individual&period=week" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "items": [
+    { "id": "clxusr002", "name": "Bob", "normalizedTotal": 210, "scoreCount": 3, "rank": 1 },
+    { "id": "clxusr001", "name": "Alice", "normalizedTotal": 190, "scoreCount": 2, "rank": 2 }
+  ],
+  "generatedAt": "2024-06-10T12:00:00.000Z",
+  "stale": false
+}
+```
+</CodeGroup>
+
+---
+
+## GET /api/mobile/activities
+
+Return a cursor-paginated list of activities for a group. Supports optional filtering by type and a full-text search against activity names and descriptions. Each activity includes its sub-activities and aggregate stats.
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  Opaque cursor from the previous page's `nextCursor` field. Omit to start from the first page.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Filter activities by type (e.g. `quiz`, `sport`). Pass `all` or omit to include every type.
+</ParamField>
+
+<ParamField query="search" type="string">
+  Full-text search query matched against activity names and descriptions (case-insensitive).
+</ParamField>
+
+### Response fields
+
+<ResponseField name="activities" type="array">
+  Page of activity objects.
+  <Expandable title="activity fields">
+    <ResponseField name="id" type="string">Activity ID.</ResponseField>
+    <ResponseField name="name" type="string">Activity name.</ResponseField>
+    <ResponseField name="description" type="string | null">Optional description.</ResponseField>
+    <ResponseField name="type" type="string">Activity type.</ResponseField>
+    <ResponseField name="isActive" type="boolean">Whether the activity is currently accepting scores.</ResponseField>
+    <ResponseField name="subActivities" type="array">List of sub-activity objects `{ id, name, description, maxScore, createdAt }`.</ResponseField>
+    <ResponseField name="stats" type="object">Aggregate stats: `totalSubmissions`, `totalParticipants`, `averageScore`, `lastSubmissionAt`.</ResponseField>
+    <ResponseField name="createdAt" type="string">ISO 8601 creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="nextCursor" type="string | null">
+  Pass this value as the `cursor` query parameter to fetch the next page. `null` means no further pages exist.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/mobile/activities?chatId=-1001234567890&type=quiz&search=round" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "activities": [
+    {
+      "id": "clxact001",
+      "name": "Trivia Round 6",
+      "description": "General knowledge — June special",
+      "type": "quiz",
+      "isActive": true,
+      "subActivities": [
+        {
+          "id": "clxsub001",
+          "name": "Speed Round",
+          "description": null,
+          "maxScore": 20,
+          "createdAt": "2024-06-01T09:00:00.000Z"
+        }
+      ],
+      "stats": {
+        "totalSubmissions": 24,
+        "totalParticipants": 12,
+        "averageScore": 76.4,
+        "lastSubmissionAt": "2024-06-10T14:30:00.000Z"
+      },
+      "createdAt": "2024-06-01T08:00:00.000Z"
+    }
+  ],
+  "nextCursor": null
+}
+```
+</CodeGroup>
+
+---
+
+## GET /api/mobile/teams
+
+Return a cursor-paginated list of teams in a group. Each team includes its members with display names and team-level statistics.
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  Opaque cursor from the previous page's `nextCursor` field. Omit to start from the first page.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="teams" type="array">
+  Page of team objects.
+  <Expandable title="team fields">
+    <ResponseField name="id" type="string">Team ID.</ResponseField>
+    <ResponseField name="name" type="string">Team name.</ResponseField>
+    <ResponseField name="description" type="string | null">Optional description.</ResponseField>
+    <ResponseField name="memberCount" type="number">Current number of members.</ResponseField>
+    <ResponseField name="maxMembers" type="number | null">Member cap, or `null` if unlimited.</ResponseField>
+    <ResponseField name="isPrivate" type="boolean">Whether joining requires an invite code.</ResponseField>
+    <ResponseField name="members" type="array">
+      List of member objects, each containing `{ id, userId: { id, username, firstName, lastName }, isAdmin, joinedAt }`.
+    </ResponseField>
+    <ResponseField name="stats" type="object">
+      Team statistics: `totalScore`, `normalizedTotal`, `scoreCount`, `rank`, `lastScoreAt`.
+    </ResponseField>
+    <ResponseField name="createdAt" type="string">ISO 8601 creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="nextCursor" type="string | null">
+  Cursor for the next page, or `null` if this is the last page.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/mobile/teams?chatId=-1001234567890" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "teams": [
+    {
+      "id": "clxteam001",
+      "name": "Team Rocket",
+      "description": "Speed runners only",
+      "memberCount": 3,
+      "maxMembers": 5,
+      "isPrivate": false,
+      "members": [
+        {
+          "id": "clxmem001",
+          "userId": {
+            "id": "clxusr001",
+            "username": "alice_tg",
+            "firstName": "Alice",
+            "lastName": "Smith"
+          },
+          "isAdmin": true,
+          "joinedAt": "2024-06-01T09:00:00.000Z"
+        }
+      ],
+      "stats": {
+        "totalScore": 1250,
+        "normalizedTotal": 1450.5,
+        "scoreCount": 18,
+        "rank": 1,
+        "lastScoreAt": "2024-06-10T14:30:00.000Z"
+      },
+      "createdAt": "2024-06-01T09:00:00.000Z"
+    }
+  ],
+  "nextCursor": null
+}
+```
+</CodeGroup>
+
+<Tip>
+  All Mobile API endpoints return pages of up to 30 items. To load more, call the same endpoint again with the `cursor` value returned in `nextCursor`. When `nextCursor` is `null`, you have reached the last page.
+</Tip>

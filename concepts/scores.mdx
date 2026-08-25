@@ -1,0 +1,99 @@
+---
+title: "Recording, Approving, and Managing Scores in Scory Bot"
+sidebarTitle: "Scores"
+description: "A score links a participant or team to an activity with a numeric value, an optional comment, and a status that tracks whether it has been approved."
+---
+
+A **score** is the core unit of data in Scory. It connects a participant — either an individual member or a team — to an activity, records the points they earned, and optionally stores a comment for context. Every score belongs to a group, so leaderboards and reports always reflect the right data for the right chat.
+
+## Recording a score
+
+Use the `/score` command to award points to a group member:
+
+```text
+/score @username activity_name points [comment]
+```
+
+- `@username` — the Telegram username of the recipient. The user must have run `/start` at least once so Scory knows who they are.
+- `activity_name` — the exact name of the activity (case-insensitive).
+- `points` — a whole-number point value.
+- `[comment]` — optional free-text note stored alongside the score.
+
+**Example:**
+
+```text
+/score @alice Chess 42 Brilliant endgame
+```
+
+To record a score against a specific **sub-activity**, use `/subscore`:
+
+```text
+/subscore @username activity_name sub_name points [comment]
+```
+
+**Example:**
+
+```text
+/subscore @bob Athletics Sprint 19 Personal best
+```
+
+When a sub-activity score is recorded, Scory uses the sub-activity's `maxScore` to compute a normalised score, which keeps cross-activity rankings fair.
+
+## Score statuses
+
+Every score carries a status that controls whether it counts toward rankings and reports.
+
+| Status | Meaning |
+|---|---|
+| `approved` | The score is live and counted in all rankings. Bot-recorded scores are approved by default. |
+| `pending` | Awaiting admin review before it counts. Used when the group has approval mode enabled. |
+| `rejected` | An admin declined the score. It does not count toward rankings. |
+| `disputed` | A participant has flagged the score for review. |
+| `deleted` | Soft-deleted. The record is retained for audit purposes but excluded from all calculations. |
+
+<Note>
+  Score IDs are displayed in the web app's score history view. You need the ID to delete a specific score using the bot command.
+</Note>
+
+## Score approval workflow
+
+When a group operates in **approval mode**, scores submitted via the bot are initially set to `pending` instead of `approved`. This lets admins verify results before they influence the leaderboard. Admins approve or reject pending scores from the web app dashboard — no bot command is needed for the approval step.
+
+<Info>
+  The context field on each score records whether it was awarded to an `individual` user or a `team`. Scory uses this to keep individual and team rankings completely separate.
+</Info>
+
+## Score context
+
+Each score is recorded in one of two contexts:
+
+<CardGroup cols={2}>
+  <Card title="individual" icon="user">
+    Points go to a single group member. Use `/score` or `/subscore` to record individual scores.
+  </Card>
+  <Card title="team" icon="users">
+    Points are credited to a team's collective total. Team scores feed the `/teamranking` leaderboard.
+  </Card>
+</CardGroup>
+
+## Deleting a score
+
+```text
+/deletescore score_id
+```
+
+Only the person who originally awarded the score, or a group admin or creator, can delete it. Scory removes the score from all rankings on the next snapshot refresh.
+
+<Warning>
+  Score deletion is permanent. Once a score is deleted via `/deletescore`, it cannot be restored. If you need to keep an audit trail, use the rejection workflow from the web app instead — rejected scores remain in the history but do not count toward rankings.
+</Warning>
+
+## Viewing score history
+
+Run `/history` to see the ten most recent scores recorded in the group, including the recipient's name, the activity, and the points awarded.
+
+```text
+/history
+```
+
+For a full searchable history with filtering by member, activity, or date range, open the web app with `/app`.

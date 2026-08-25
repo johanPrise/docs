@@ -1,0 +1,111 @@
+---
+title: "Understanding Activities and Sub-Activities in Scory"
+sidebarTitle: "Activities"
+description: "Activities define what your group tracks scores for. Add sub-activities to capture variants like rounds or disciplines under a single parent activity."
+---
+
+An **activity** is the thing your group competes in — "Basketball", "Chess", "Friday Quiz", or anything else you want to score. Every group maintains its own catalogue of activities that is independent of every other Scory group. Sub-activities let you go one level deeper: track "Sprint" and "Relay" separately under an "Athletics" parent, each with its own maximum score, without cluttering your main activity list.
+
+## Activity concepts at a glance
+
+| Concept | Description | Bot command |
+|---|---|---|
+| Activity | A named scoreable event belonging to one group | `/createactivity` |
+| Sub-activity | A variant of an activity with its own `maxScore` | `/addsubactivity` |
+| Activity list | All activities registered in the current group | `/activities` |
+| Delete | Permanently remove an activity and its scores | `/deleteactivity` |
+| Sub-activity score | Record a score against a specific variant | `/subscore` |
+
+## Creating an activity
+
+Run the following command in the group chat to add a new activity:
+
+```text
+/createactivity activity_name [description]
+```
+
+- `activity_name` — a single word or hyphenated name with no spaces (e.g. `Basketball` or `Friday-Quiz`).
+- `[description]` — optional free-text description appended after the name.
+
+**Example:**
+
+```text
+/createactivity Chess Weekly blitz tournament
+```
+
+Scory confirms the creation and the activity is immediately available for scoring. Activity names are unique within a group — trying to create a duplicate returns an error.
+
+<Tip>
+  Choose short, descriptive activity names that are easy to type on a phone keyboard. Names are matched case-insensitively, so `chess`, `Chess`, and `CHESS` all refer to the same activity. Avoid spaces by using hyphens or CamelCase — e.g. `QuizNight` instead of `Quiz Night`.
+</Tip>
+
+## Adding sub-activities
+
+Sub-activities let you record scores for distinct variants while keeping them linked to a parent activity. Each sub-activity has its own `maxScore` (default: 100), which Scory uses to compute a normalised score for fair cross-activity comparisons.
+
+```text
+/addsubactivity activity_name sub_name [max_score] [description]
+```
+
+- `activity_name` — the exact name of the parent activity (case-insensitive).
+- `sub_name` — the name for this variant.
+- `[max_score]` — optional integer. Defaults to `100` if omitted or non-numeric.
+- `[description]` — optional text that follows the max score.
+
+**Example:**
+
+```text
+/addsubactivity Athletics Sprint 200 100m sprint heats
+/addsubactivity Athletics Relay 400 4x100m relay
+```
+
+To record a score for a sub-activity, use `/subscore` instead of `/score`:
+
+```text
+/subscore @user activity_name sub_name points [comment]
+```
+
+**Example:**
+
+```text
+/subscore @alice Athletics Sprint 18
+```
+
+## Viewing activities
+
+```text
+/activities
+```
+
+Scory sends a formatted list of every activity in the group, with its sub-activities indented below and their max scores shown in parentheses.
+
+## Deleting an activity
+
+```text
+/deleteactivity activity_name
+```
+
+Only the user who created the activity, or a group admin or creator, can delete it. Deleting an activity also removes all scores and sub-activities linked to it.
+
+<Warning>
+  Deleting an activity is permanent and cannot be undone. All scores recorded under that activity — including those for any sub-activities — are removed from the group's history and leaderboards.
+</Warning>
+
+## Activity types
+
+When Scory creates an activity via the bot, it stores the type as `other`. The web app lets you optionally assign a more specific type for reporting purposes:
+
+<CardGroup cols={2}>
+  <Card title="game" icon="gamepad">
+    Board games, card games, and any competitive game format.
+  </Card>
+  <Card title="sport" icon="futbol">
+    Physical sports and athletic disciplines.
+  </Card>
+  <Card title="education" icon="book">
+    Quizzes, academic competitions, and learning challenges.
+  </Card>
+  <Card title="creative" icon="paintbrush">
+    Art, music, design, and other creative challenges.
+  </Card>
+</CardGroup>

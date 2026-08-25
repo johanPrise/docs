@@ -1,0 +1,99 @@
+---
+title: "Creating, Managing, and Ranking Teams in Scory Bot"
+sidebarTitle: "Teams"
+description: "Teams let you group members for collective score tracking. Create a team, add members, and compare standings with the team leaderboard in one command."
+---
+
+**Teams** let you aggregate scores across multiple members so you can run group-vs-group competitions alongside individual rankings. A team belongs to a single Scory group, and a user can be on more than one team at the same time — handy when your community runs overlapping leagues or seasonal events.
+
+## Creating a team
+
+```text
+/createteam team_name [description]
+```
+
+- `team_name` — a single word or hyphenated name. Team names must be unique within the group.
+- `[description]` — optional text that appears in the web app team profile.
+
+**Example:**
+
+```text
+/createteam RedDragons Friday night rivals
+```
+
+The user who runs `/createteam` is automatically added to the team as its admin.
+
+## Adding members to a team
+
+```text
+/addtoteam @username team_name
+```
+
+- `@username` — the Telegram username of the person to add.
+- `team_name` — the name of the team (case-insensitive).
+
+**Example:**
+
+```text
+/addtoteam @carol RedDragons
+```
+
+<Warning>
+  The target user must have run `/start` at least once before you can add them to a team. If Scory cannot find their profile, it will return an error asking them to run `/start` first.
+</Warning>
+
+A user can belong to multiple teams simultaneously. Scory adds them to the group as a member automatically when you run `/addtoteam`, so you do not need a separate step for that.
+
+## Joining a team by code
+
+Teams can also be joined via the web app using a **join code**. Each team optionally has a unique `joinCode` that you can share with prospective members. They enter it on the team page in the web app, which sends a `POST` request to the API:
+
+```http
+POST /api/teams/join
+Authorization: Bearer <token>
+
+{
+  "joinCode": "ABC123"
+}
+```
+
+This is useful when you want members to self-enrol without an admin having to run `/addtoteam` for each person.
+
+## Team leaderboard
+
+Run `/teamranking` at any time to see how teams stack up against each other based on their total scores for the current month:
+
+```text
+/teamranking
+```
+
+Scory displays up to ten teams ranked by total points, pulling from the same pre-computed ranking snapshots used for the individual leaderboard. The scope is automatically set to `team` — you do not need to specify it.
+
+<Tip>
+  Run `/teamranking` after every event so the whole group can see the updated standings while the excitement is still fresh. Pair it with `/ranking` to show individual and team results back to back.
+</Tip>
+
+## Deleting a team
+
+```text
+/deleteteam team_name
+```
+
+Only the user who created the team, or a group admin or creator, can delete it. Deleting a team removes its membership records and team-scoped scores from rankings, but individual members' personal scores remain intact.
+
+## Team data model
+
+Each team stores the following information, accessible in full from the web app:
+
+| Field | Description |
+|---|---|
+| `name` | Unique within the group |
+| `description` | Optional free-text description |
+| `joinCode` | Unique code for web-app self-enrolment (optional) |
+| `maxMembers` | Capacity limit (default: 10) |
+| `isPrivate` | When `true`, the team does not appear in public listings |
+| `createdBy` | The member who created the team |
+
+<Info>
+  Team scores contribute to the team leaderboard via `/teamranking`. Individual scores recorded with `/score` go to the individual leaderboard via `/ranking`. The two leaderboards are always kept separate.
+</Info>

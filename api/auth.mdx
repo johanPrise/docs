@@ -1,0 +1,170 @@
+---
+title: "Auth API Endpoints: Login and Profile Management"
+sidebarTitle: "Auth"
+description: "Authenticate via Telegram initData to get a JWT token, retrieve the current user's profile, and update your display name with the Scory Auth API."
+---
+
+The Auth endpoints handle everything related to identity in Scory. Use `POST /api/auth/telegram-login` to exchange Telegram's `initData` string for a session token, `GET /api/auth/me` to fetch the authenticated user's profile, and `PUT /api/auth/profile` to update your display name. All endpoints except `telegram-login` require a valid `Authorization: Bearer <token>` header.
+
+---
+
+## POST /api/auth/telegram-login
+
+Authenticate using Telegram's `initData` string, which the Telegram Web App injects at launch. On success the response includes the resolved user profile plus a JWT token you must store and attach to all subsequent requests.
+
+### Request body
+
+<ParamField body="initData" type="string" required>
+  The raw `initData` string provided by `Telegram.WebApp.initData` inside the Mini App. Scory validates the HMAC signature server-side before resolving the user.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="user" type="object">
+  The resolved and persisted Scory user record.
+  <Expandable title="user fields">
+    <ResponseField name="id" type="string">Internal Scory user ID (UUID).</ResponseField>
+    <ResponseField name="telegramId" type="string">Telegram numeric user ID as a string.</ResponseField>
+    <ResponseField name="telegramUser" type="string">Telegram `@username`, if set.</ResponseField>
+    <ResponseField name="username" type="string">Scory display username.</ResponseField>
+    <ResponseField name="firstName" type="string">User's first name.</ResponseField>
+    <ResponseField name="lastName" type="string">User's last name.</ResponseField>
+    <ResponseField name="role" type="string">Global role — e.g. `user` or `admin`.</ResponseField>
+    <ResponseField name="status" type="string">Account status — e.g. `active`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="token" type="string">
+  JWT Bearer token. Store this value and include it in the `Authorization` header of every authenticated request.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X POST https://api.scory.app/api/auth/telegram-login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "initData": "query_id=AAH...&user=%7B%22id%22%3A123456789%7D&auth_date=1700000000&hash=abc123"
+  }'
+```
+
+```json Response
+{
+  "user": {
+    "id": "clx1a2b3c4d5e6f7g8h9i0j",
+    "telegramId": "123456789",
+    "telegramUser": "john_doe",
+    "username": "john_doe",
+    "firstName": "John",
+    "lastName": "Doe",
+    "role": "user",
+    "status": "active"
+  },
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+</CodeGroup>
+
+<Warning>
+  Scory validates the HMAC signature embedded in `initData`. Requests with an invalid or expired signature are rejected with `401 Unauthorized`.
+</Warning>
+
+---
+
+## GET /api/auth/me
+
+Return the full profile of the currently authenticated user. Use this endpoint on app load to verify that a stored token is still valid and to populate the user context.
+
+<Note>
+  This endpoint requires a `Authorization: Bearer <token>` header. There are no query parameters or request body fields.
+</Note>
+
+### Response fields
+
+<ResponseField name="user" type="object">
+  The authenticated user's profile.
+  <Expandable title="user fields">
+    <ResponseField name="id" type="string">Internal Scory user ID (UUID).</ResponseField>
+    <ResponseField name="telegramId" type="string">Telegram numeric user ID as a string.</ResponseField>
+    <ResponseField name="telegramUser" type="string">Telegram `@username`, if set.</ResponseField>
+    <ResponseField name="username" type="string">Scory display username.</ResponseField>
+    <ResponseField name="firstName" type="string">User's first name.</ResponseField>
+    <ResponseField name="lastName" type="string">User's last name.</ResponseField>
+    <ResponseField name="role" type="string">Global role — e.g. `user` or `admin`.</ResponseField>
+    <ResponseField name="status" type="string">Account status — e.g. `active`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl https://api.scory.app/api/auth/me \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "user": {
+    "id": "clx1a2b3c4d5e6f7g8h9i0j",
+    "telegramId": "123456789",
+    "telegramUser": "john_doe",
+    "username": "john_doe",
+    "firstName": "John",
+    "lastName": "Doe",
+    "role": "user",
+    "status": "active"
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## PUT /api/auth/profile
+
+Update the display name for the authenticated user. Both fields are optional — send only the ones you want to change. Whitespace is trimmed automatically; sending an empty string clears the field.
+
+### Request body
+
+<ParamField body="firstName" type="string">
+  New first name. Whitespace is trimmed. Pass an empty string to clear the value.
+</ParamField>
+
+<ParamField body="lastName" type="string">
+  New last name. Whitespace is trimmed. Pass an empty string to clear the value.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="user" type="object">
+  The updated user profile with the same shape as `GET /api/auth/me`.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X PUT https://api.scory.app/api/auth/profile \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "Johnny",
+    "lastName": "Doe"
+  }'
+```
+
+```json Response
+{
+  "user": {
+    "id": "clx1a2b3c4d5e6f7g8h9i0j",
+    "telegramId": "123456789",
+    "telegramUser": "john_doe",
+    "username": "john_doe",
+    "firstName": "Johnny",
+    "lastName": "Doe",
+    "role": "user",
+    "status": "active"
+  }
+}
+```
+</CodeGroup>
+
+<Tip>
+  The `telegramUser`, `role`, and `status` fields are read-only and cannot be changed through this endpoint.
+</Tip>

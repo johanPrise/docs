@@ -1,0 +1,63 @@
+---
+title: "Troubleshooting Common Scory Bot Issues"
+sidebarTitle: "Troubleshooting"
+description: "Fix the most common Scory problems — from 'user not found' errors and missing rankings to bot silence and web app display issues."
+---
+
+Most Scory issues come down to a small set of recurring causes: a user who hasn't run `/start` yet, a typo in an activity name, or a permission the bot is missing in the group. Work through the relevant section below to resolve the issue quickly. If you're still stuck after trying these steps, use `/help` in the group for a command reference.
+
+<AccordionGroup>
+  <Accordion title='"User not found" when adding a score'>
+    The participant you're trying to record a score for **hasn't run `/start`** yet. Every Telegram user must send `/start` to the Scory bot at least once — either in the group or in a private chat — before Scory can identify them.
+
+    **Fix:** Ask the target user to send `/start` in the group chat, then retry the score command.
+  </Accordion>
+
+  <Accordion title='"Activity not found" error'>
+    The activity name you supplied doesn't match any activity in the group. Activity names are **case-insensitive**, but they must otherwise match exactly — including spaces and special characters.
+
+    **Fix:** Run `/activities` in the group to see the full list of available activities and their exact names. Copy the name from the list and use it in your command.
+  </Accordion>
+
+  <Accordion title='"Permission denied" error'>
+    You're trying to delete or modify a resource you don't own. Only the **creator** of a score or activity, or a **group admin**, can delete that resource. Regular members cannot delete entries that belong to other participants.
+
+    **Fix:** Ask the original creator or a group admin to perform the deletion.
+  </Accordion>
+
+  <Accordion title="Bot not responding to commands">
+    The bot may not be present in the group, or it may lack the permissions it needs to send messages.
+
+    **Fix:**
+    1. Confirm the Scory bot has been added to the group. A group admin can check the member list.
+    2. Ensure the bot has **Send Messages** permission in the group settings. Without it, the bot receives commands but cannot reply.
+    3. If the bot was recently removed and re-added, send `/start` again to re-initialise the group context.
+  </Accordion>
+
+  <Accordion title="Score doesn't appear in the ranking">
+    If your group has score approval enabled, new scores enter `pending` state and **don't count in rankings until approved by a group admin**.
+
+    **Fix:** Open the Scory web app, navigate to **Score Approval**, and check whether the score is in the pending queue. If you're an admin, you can approve it directly from that page. If you're not an admin, ask one to review it.
+  </Accordion>
+
+  <Accordion title="Timer notification not received">
+    Scory timers use **asynchronous delivery** — the notification is scheduled and sent when the timer expires, not immediately. The bot must have send-message permission in the group at the time the notification fires.
+
+    **Fix:**
+    1. Verify the bot still has **Send Messages** permission in the group.
+    2. Check that the bot hasn't been removed from the group since the timer was started.
+    3. If the group's notification settings mute the bot, you may not see the alert even though it was sent.
+  </Accordion>
+
+  <Accordion title="Web app shows no data">
+    The web app requires a **group context** to load scores, rankings, activities, and teams. If no group is selected, all sections display empty.
+
+    **Fix:** Tap the **group selector** at the top of the web app screen and choose the group you want to view. If no groups appear, make sure you've run `/start` in at least one group that has the Scory bot installed.
+  </Accordion>
+
+  <Accordion title='"/ranking" shows 0 results'>
+    By default, `/ranking` filters by the current **month**. If no approved scores have been recorded in the group during the current month, the result is empty.
+
+    **Fix:** Try `/ranking all` (or the equivalent period flag for your bot version) to see all-time rankings, or check a longer period. You can also visit the **Rankings** page in the web app and set the period filter to **All** to confirm whether any scores exist at all.
+  </Accordion>
+</AccordionGroup>

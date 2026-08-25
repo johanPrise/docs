@@ -1,0 +1,189 @@
+---
+title: "Teams API: Create, Join, and Delete Teams"
+sidebarTitle: "Teams"
+description: "Create named teams inside a Telegram group, let participants join with a short invite code, and delete teams when they are no longer needed."
+---
+
+Teams let you group participants together so Scory can track collective scores alongside individual rankings. Any authenticated member of a group can create a team; others join using a short invite code. All endpoints require a `Authorization: Bearer <token>` header.
+
+---
+
+## POST /api/teams
+
+Create a new team inside a Telegram group. The authenticated user becomes the team's first admin.
+
+### Request body
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID of the group this team belongs to.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Display name for the team (e.g. `"Team Rocket"` or `"The Underdogs"`).
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional short description of the team.
+</ParamField>
+
+<ParamField body="settings" type="object">
+  Optional team configuration object.
+  <Expandable title="settings fields">
+    <ParamField body="maxMembers" type="number">
+      Maximum number of members allowed to join. Leave unset for unlimited.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Response fields
+
+<ResponseField name="team" type="object">
+  The newly created team record.
+  <Expandable title="team fields">
+    <ResponseField name="id" type="string">Team ID (UUID).</ResponseField>
+    <ResponseField name="name" type="string">Team display name.</ResponseField>
+    <ResponseField name="description" type="string">Team description.</ResponseField>
+    <ResponseField name="maxMembers" type="number">Member cap, or `null` if unlimited.</ResponseField>
+    <ResponseField name="isPrivate" type="boolean">Whether the team requires an invite to join.</ResponseField>
+    <ResponseField name="joinCode" type="string">Short code participants use to join this team.</ResponseField>
+    <ResponseField name="createdAt" type="string">ISO 8601 creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X POST https://api.scory.app/api/teams \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "chatId": "-1001234567890",
+    "name": "Team Rocket",
+    "description": "Speed runners only",
+    "settings": {
+      "maxMembers": 5
+    }
+  }'
+```
+
+```json Response
+{
+  "team": {
+    "id": "clxteam001aabbcc",
+    "name": "Team Rocket",
+    "description": "Speed runners only",
+    "maxMembers": 5,
+    "isPrivate": false,
+    "joinCode": "ROCKET42",
+    "memberCount": 1,
+    "createdAt": "2024-06-01T09:00:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+<Tip>
+  Share the `joinCode` value with the people you want to invite. They can use `POST /api/teams/join` or the `/join` bot command to become members.
+</Tip>
+
+---
+
+## POST /api/teams/join
+
+Join an existing team using its invite code. The authenticated user is added as a regular member of that team.
+
+### Request body
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID of the group the team belongs to.
+</ParamField>
+
+<ParamField body="joinCode" type="string" required>
+  The invite code for the team (e.g. `"ROCKET42"`). Codes are case-insensitive.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="team" type="object">
+  The team the user just joined, including updated member count.
+</ResponseField>
+
+<ResponseField name="member" type="object">
+  The new membership record for the authenticated user.
+  <Expandable title="member fields">
+    <ResponseField name="id" type="string">Membership record ID.</ResponseField>
+    <ResponseField name="userId" type="string">Scory user ID of the new member.</ResponseField>
+    <ResponseField name="isAdmin" type="boolean">Whether this member has admin privileges — always `false` for join-code members.</ResponseField>
+    <ResponseField name="joinedAt" type="string">ISO 8601 timestamp when the user joined.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X POST https://api.scory.app/api/teams/join \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "chatId": "-1001234567890",
+    "joinCode": "ROCKET42"
+  }'
+```
+
+```json Response
+{
+  "team": {
+    "id": "clxteam001aabbcc",
+    "name": "Team Rocket",
+    "memberCount": 2
+  },
+  "member": {
+    "id": "clxmem002xxyyzz",
+    "userId": "clxusr002",
+    "isAdmin": false,
+    "joinedAt": "2024-06-10T16:00:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+<Note>
+  If the team has a `maxMembers` cap and it has been reached, the request fails with `400 Bad Request`. Check the team details before distributing invite codes to avoid this.
+</Note>
+
+---
+
+## DELETE /api/teams/:id
+
+Delete a team and remove all its members. Only the team creator or a group admin can perform this action.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The team's Scory ID (UUID).
+</ParamField>
+
+### Request body
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID of the group the team belongs to.
+</ParamField>
+
+<CodeGroup>
+```bash Request
+curl -X DELETE https://api.scory.app/api/teams/clxteam001aabbcc \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "chatId": "-1001234567890"
+  }'
+```
+
+```json Response
+{
+  "deleted": true
+}
+```
+</CodeGroup>
+
+<Warning>
+  Deleting a team is permanent. All team scores and membership records associated with the team are also removed. This action cannot be undone.
+</Warning>

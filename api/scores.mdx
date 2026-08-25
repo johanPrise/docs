@@ -1,0 +1,289 @@
+---
+title: "Scores API: Record, Approve, and Delete Scores"
+sidebarTitle: "Scores"
+description: "Submit individual or team scores for any activity, filter score history by status or participant, and manage the full approval workflow."
+---
+
+The Scores endpoints are the heart of Scory — use them to record results for any activity, filter the history by participant or status, and drive an approval workflow so group admins can validate entries before they count toward the leaderboard. All endpoints require a `Authorization: Bearer <token>` header.
+
+<Note>
+  Score `status` values are: `approved`, `pending`, `rejected`, and `deleted`. Only `approved` scores count toward rankings.
+</Note>
+
+---
+
+## GET /api/scores
+
+List scores for a group, with optional filters. All filter parameters are optional except `chatId`.
+
+### Query parameters
+
+<ParamField query="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<ParamField query="activityId" type="string">
+  Filter scores to a specific activity.
+</ParamField>
+
+<ParamField query="userId" type="string">
+  Filter scores recorded for a specific user.
+</ParamField>
+
+<ParamField query="teamId" type="string">
+  Filter scores recorded for a specific team.
+</ParamField>
+
+<ParamField query="context" type="string">
+  Filter by scoring context: `individual` or `team`.
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by score status: `approved`, `pending`, `rejected`, or `deleted`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Maximum number of scores to return.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="scores" type="array">
+  List of score objects matching the filter criteria.
+  <Expandable title="score object fields">
+    <ResponseField name="id" type="string">Score ID (UUID).</ResponseField>
+    <ResponseField name="value" type="number">Raw score value submitted.</ResponseField>
+    <ResponseField name="maxPossible" type="number">Maximum possible score for normalisation.</ResponseField>
+    <ResponseField name="normalizedScore" type="number">Score normalised to a 0–100 scale.</ResponseField>
+    <ResponseField name="context" type="string">`individual` or `team`.</ResponseField>
+    <ResponseField name="status" type="string">Current approval status.</ResponseField>
+    <ResponseField name="comments" type="string">Optional notes attached to this score.</ResponseField>
+    <ResponseField name="activity" type="object">Linked activity `{ id, name }`.</ResponseField>
+    <ResponseField name="user" type="object">Linked user `{ id, name }` — present for individual scores.</ResponseField>
+    <ResponseField name="team" type="object">Linked team `{ id, name }` — present for team scores.</ResponseField>
+    <ResponseField name="createdAt" type="string">ISO 8601 timestamp of submission.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl "https://api.scory.app/api/scores?chatId=-1001234567890&status=pending&limit=20" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "scores": [
+    {
+      "id": "clxscr001xxyyzz",
+      "value": 85,
+      "maxPossible": 100,
+      "normalizedScore": 85,
+      "context": "individual",
+      "status": "pending",
+      "comments": "Great performance!",
+      "activity": { "id": "clxact001aabbccdd", "name": "Sprint Review" },
+      "user": { "id": "clxusr001", "name": "John Doe" },
+      "team": null,
+      "createdAt": "2024-06-10T14:30:00.000Z"
+    }
+  ]
+}
+```
+</CodeGroup>
+
+---
+
+## POST /api/scores
+
+Submit a new score for an individual or a team on a given activity. The score lands in `pending` status by default unless auto-approval is configured for the group.
+
+### Request body
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID of the group.
+</ParamField>
+
+<ParamField body="activityId" type="string" required>
+  The activity being scored.
+</ParamField>
+
+<ParamField body="value" type="number" required>
+  The raw score value (e.g. `85`).
+</ParamField>
+
+<ParamField body="maxPossible" type="number" required>
+  The maximum achievable score for normalisation (e.g. `100`).
+</ParamField>
+
+<ParamField body="context" type="string" required>
+  Scoring context: `individual` or `team`.
+</ParamField>
+
+<ParamField body="subActivityId" type="string">
+  ID of the sub-activity this score belongs to, if applicable.
+</ParamField>
+
+<ParamField body="userId" type="string">
+  Target user ID. Required when `context` is `individual`.
+</ParamField>
+
+<ParamField body="teamId" type="string">
+  Target team ID. Required when `context` is `team`.
+</ParamField>
+
+<ParamField body="comments" type="string">
+  Optional free-text note to attach to the score.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="score" type="object">
+  The created score record with its generated ID and initial status.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X POST https://api.scory.app/api/scores \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "chatId": "-1001234567890",
+    "activityId": "clxact001aabbccdd",
+    "userId": "clxusr001",
+    "value": 85,
+    "maxPossible": 100,
+    "context": "individual",
+    "comments": "Strong technical presentation"
+  }'
+```
+
+```json Response
+{
+  "score": {
+    "id": "clxscr002qqrrss",
+    "value": 85,
+    "maxPossible": 100,
+    "normalizedScore": 85,
+    "context": "individual",
+    "status": "pending",
+    "comments": "Strong technical presentation",
+    "activityId": "clxact001aabbccdd",
+    "userId": "clxusr001",
+    "createdAt": "2024-06-10T15:00:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## PUT /api/scores/:id/approve
+
+Approve a pending score, making it count toward rankings. Only group admins can approve scores.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The score's Scory ID (UUID).
+</ParamField>
+
+### Response fields
+
+<ResponseField name="score" type="object">
+  The updated score record with `status: "approved"`.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X PUT https://api.scory.app/api/scores/clxscr002qqrrss/approve \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "score": {
+    "id": "clxscr002qqrrss",
+    "status": "approved",
+    "value": 85,
+    "maxPossible": 100
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## PUT /api/scores/:id/reject
+
+Reject a pending score with a mandatory reason. The score moves to `rejected` status and no longer counts toward rankings.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The score's Scory ID (UUID).
+</ParamField>
+
+### Request body
+
+<ParamField body="reason" type="string" required>
+  Human-readable explanation for the rejection (e.g. `"Duplicate submission"`). This is visible to group members.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="score" type="object">
+  The updated score record with `status: "rejected"` and the rejection reason.
+</ResponseField>
+
+<CodeGroup>
+```bash Request
+curl -X PUT https://api.scory.app/api/scores/clxscr002qqrrss/reject \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Duplicate submission — score was already recorded for this round."
+  }'
+```
+
+```json Response
+{
+  "score": {
+    "id": "clxscr002qqrrss",
+    "status": "rejected",
+    "rejectionReason": "Duplicate submission — score was already recorded for this round.",
+    "value": 85,
+    "maxPossible": 100
+  }
+}
+```
+</CodeGroup>
+
+---
+
+## DELETE /api/scores/:id
+
+Permanently delete a score record. The score transitions to `deleted` status and is excluded from all rankings and statistics.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The score's Scory ID (UUID).
+</ParamField>
+
+<CodeGroup>
+```bash Request
+curl -X DELETE https://api.scory.app/api/scores/clxscr002qqrrss \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```json Response
+{
+  "deleted": true
+}
+```
+</CodeGroup>
+
+<Warning>
+  Deleted scores cannot be restored. Rankings and statistics are recalculated automatically after deletion.
+</Warning>

@@ -1,0 +1,134 @@
+---
+title: "Authenticate with the Scory API Using Telegram"
+sidebarTitle: "Authentication"
+description: "Learn how to authenticate with the Scory API using Telegram's initData string and attach the resulting JWT Bearer token on every request."
+---
+
+Scory uses Telegram's built-in authentication mechanism so you never need a separate username or password. When you open the Scory web app inside Telegram, the Mini App SDK automatically provides a signed `initData` string that proves your identity. You send that string to the Scory API, which verifies it against your Telegram Bot Token and returns your user profile along with a JWT you use on all subsequent requests.
+
+## Authentication Flow
+
+<Steps>
+  <Step title="Open the Scory web app inside Telegram">
+    Tap the **Open App** button in the Scory bot chat, or send the `/app` command to launch the Scory Mini App. The Telegram client injects a signed `initData` string into the web app context via `window.Telegram.WebApp.initData`.
+  </Step>
+  <Step title="POST your initData to the login endpoint">
+    The app (or your own client running inside Telegram) calls `POST /api/auth/telegram-login` with the `initData` value in the request body. Telegram populates this string automatically — you do not construct it manually.
+
+    ```http
+    POST /api/auth/telegram-login
+    Content-Type: application/json
+
+    { "initData": "<telegram_web_app_init_data>" }
+    ```
+  </Step>
+  <Step title="Receive your user profile in the response">
+    On success the API returns your Scory user profile. If your account does not yet exist it is created automatically from your Telegram identity.
+
+    ```json
+    {
+      "user": {
+        "id": "clxyz123",
+        "telegramId": "123456789",
+        "telegramUser": "alice",
+        "firstName": "Alice",
+        "lastName": "Smith",
+        "role": "user",
+        "status": "active"
+      }
+    }
+    ```
+
+    The web app also stores a `scory_token` in `localStorage` for use on subsequent requests. If your integration receives a token in the response, store it securely on the client side.
+  </Step>
+  <Step title="Pass the token on every subsequent request">
+    Include your JWT in the `Authorization` header for every protected endpoint:
+
+    ```http
+    GET /api/auth/me
+    Authorization: Bearer eyJhbGci...
+    ```
+
+    The web app also sends the raw `initData` as the `X-Telegram-Init-Data` header on every request, which allows the server to re-verify your identity without a separate token lookup. Both mechanisms are supported.
+  </Step>
+</Steps>
+
+<Note>
+  Telegram's `initData` string is only available inside the **Telegram Mini App** environment — it is injected by the Telegram client and cannot be generated outside of it. If you are building a server-side integration rather than a Mini App, you will need to obtain `initData` from a running Telegram Web App session first.
+</Note>
+
+## Token Usage Reference
+
+### Login request
+
+<CodeGroup>
+
+```http HTTP
+POST /api/auth/telegram-login
+Content-Type: application/json
+
+{
+  "initData": "<telegram_web_app_init_data>"
+}
+```
+
+```js JavaScript
+const result = await fetch('https://your-scory-instance.com/api/auth/telegram-login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    initData: window.Telegram.WebApp.initData,
+  }),
+});
+const { user } = await result.json();
+```
+
+</CodeGroup>
+
+### Authenticated request
+
+```http
+GET /api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+### Profile update
+
+```http
+PUT /api/auth/profile
+Authorization: Bearer eyJhbGci...
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Smith"
+}
+```
+
+## Auth Endpoints
+
+| Method | Path | Auth required | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/telegram-login` | No | Exchange Telegram `initData` for a user profile |
+| `GET` | `/api/auth/me` | Yes | Retrieve the authenticated user's profile |
+| `PUT` | `/api/auth/profile` | Yes | Update `firstName` and/or `lastName` |
+
+## Error Responses
+
+| Status | When it occurs |
+|---|---|
+| `401 Unauthorized` | Token is missing, expired, or could not be verified |
+| `401 Unauthorized` | `initData` is absent or fails Telegram's HMAC signature check |
+
+Error response body:
+
+```json
+{
+  "message": "Authentification Scory v2 requise",
+  "statusCode": 401
+}
+```
+
+<Warning>
+  Keep your JWT token private. Do not expose it in URLs, commit it to version control, or log it to the console. Store it in `localStorage` only within the Telegram Mini App environment, where the origin is sandboxed by the Telegram client.
+</Warning>

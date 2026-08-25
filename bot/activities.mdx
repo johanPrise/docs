@@ -1,0 +1,109 @@
+---
+title: "Creating and Managing Activities with the Scory Bot"
+sidebarTitle: "Activities"
+description: "Create activities and sub-activities, list them in your group, and delete them using Scory bot commands directly in Telegram."
+---
+
+Activities are the categories that give your scores meaning. Before you can record a score, there needs to be an activity to record it against — whether that's "Chess", "Basketball", "Weekly Quiz", or any other competition your group runs. You can also attach sub-activities to model variants or rounds within a single activity.
+
+<Note>
+  Activity names are **case-insensitive** when referenced in other commands. `/score @alice chess 10` and `/score @alice Chess 10` both target the same activity. Keep that in mind if you create activities with similar names.
+</Note>
+
+<Tip>
+  Keep activity names **short and easy to type** — you'll reference them every time you record a score with `/score`. Single words like `Chess`, `Darts`, or `Sprint` are ideal.
+</Tip>
+
+## Creating an Activity
+
+```
+/createactivity name [description]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `name` | ✅ | The activity name. Single words work best for quick typing in `/score`. |
+| `description` | ❌ | Optional description. Everything after the first word is treated as the description. |
+
+**Example:**
+
+```
+/createactivity Chess Weekly blitz tournament
+```
+
+The bot confirms: `✅ Activity created: Chess`
+
+## Listing Activities
+
+Run `/activities` to see every activity in the group along with its sub-activities:
+
+```
+/activities
+```
+
+The bot responds with a formatted list:
+
+```
+📋 Activities
+
+🏷 Chess - Weekly blitz tournament
+  └ Blitz (10)
+  └ Rapid (30)
+🏷 Basketball
+🏷 Darts
+```
+
+Each sub-activity shows its maximum score in parentheses.
+
+## Adding a Sub-Activity
+
+Sub-activities let you model variants or rounds within a parent activity. Use `/addsubactivity` to attach one:
+
+```
+/addsubactivity ActivityName SubName [maxScore] [description]
+```
+
+| Parameter | Required | Description |
+|---|---|---|
+| `ActivityName` | ✅ | The parent activity name (case-insensitive). |
+| `SubName` | ✅ | The sub-activity name. |
+| `maxScore` | ❌ | Maximum achievable score. Defaults to `100` if omitted or not a valid number. |
+| `description` | ❌ | Optional description (everything after `maxScore`). |
+
+**Example — with a maxScore:**
+
+```
+/addsubactivity Chess Blitz 10 5-minute games
+```
+
+**Example — without a maxScore (defaults to 100):**
+
+```
+/addsubactivity Chess Classical Weekend tournament format
+```
+
+The bot confirms: `✅ Sub-activity added: Chess → Blitz`
+
+Only the creator of the parent activity or a group admin can add sub-activities to it.
+
+## Deleting an Activity
+
+```
+/deleteactivity name
+```
+
+**Example:**
+
+```
+/deleteactivity Darts
+```
+
+Only the creator of the activity or a group admin can delete it. The bot confirms with `🗑 Activity deleted: Darts`.
+
+<Warning>
+  Deleting an activity also removes all scores associated with it. This action cannot be undone. Export or review the data in the web app before deleting.
+</Warning>
+
+## Activities in the Web App
+
+The Scory web app gives you a richer view of your activities — including score trends, participant breakdowns, and the ability to manage sub-activities visually. Open it with `/app` from any group chat.

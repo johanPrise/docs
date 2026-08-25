@@ -1,0 +1,59 @@
+---
+title: "Scory: Score Tracking & Rankings for Telegram Groups"
+sidebarTitle: "Introduction"
+description: "Learn what Scory does, who it's for, and how its bot commands and web app work together to replace shared spreadsheets."
+---
+
+Scory is a score-tracking system built entirely inside Telegram. It gives friend groups, sports clubs, game nights, office competitions, and any community that keeps score a single place to record results, compare rankings, and manage teams — without maintaining a shared spreadsheet or switching to a separate app. Every piece of data lives in your Telegram group, accessible to every member in real time.
+
+## Two interfaces, one data source
+
+Scory provides two complementary ways to interact with your group's scores.
+
+**The Telegram bot** accepts slash commands typed directly in the group chat. Any member can log a score, check the leaderboard, create an activity, or run a report without leaving the conversation. The bot responds inline so the whole group sees the result immediately.
+
+**The web dashboard (Telegram Mini App)** is a richer visual interface that opens inside Telegram via the `/app` command. It displays your personal stats, the group leaderboard, recent score history, team management tools, and filtering controls — all authenticated automatically using your Telegram identity, with no separate sign-up required.
+
+<Note>
+  Scory lives entirely inside Telegram. There is no separate account to create and no new app to install. Your Telegram profile is your Scory identity from the moment you run `/start`.
+</Note>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Score Tracking" icon="trophy">
+    Record points for any group member with a single command. Attach optional comments for context and delete or correct entries when needed.
+  </Card>
+  <Card title="Live Rankings" icon="ranking-star">
+    View individual leaderboards filtered by activity or across all activities. Rankings reflect the current month by default and update as new scores arrive.
+  </Card>
+  <Card title="Activity Catalogue" icon="list">
+    Define named activities for each type of competition — Basketball, Chess, Trivia, or anything else. Add sub-activities to track specific variants within the same category.
+  </Card>
+  <Card title="Team Management" icon="users">
+    Create teams, assign members, and run team-based rankings alongside individual ones. Each team accumulates the combined scores of its members.
+  </Card>
+  <Card title="Timers" icon="clock">
+    Start a countdown timer with a name and duration directly from the chat. The bot notifies the group when time is up, keeping matches and rounds on schedule.
+  </Card>
+  <Card title="Reports" icon="chart-bar">
+    Generate readable group summaries covering the last 7 days, 30 days, or all time. Export scoped reports for scores, activities, or teams on demand.
+  </Card>
+  <Card title="Score History" icon="clock-rotate-left">
+    Review the ten most recent scores recorded in the group at any time with `/history`, so nothing gets lost in the chat scroll.
+  </Card>
+  <Card title="Web Dashboard" icon="browser">
+    Open the full Telegram Mini App from `/app` for visual charts, filtering by period and activity, team details, and a personal stats summary.
+  </Card>
+</CardGroup>
+
+## Who Scory is for
+
+Scory fits any group that tracks performance or competition results on a recurring basis:
+
+- **Sports groups** recording match scores, personal bests, or training milestones
+- **Game nights** tracking wins, points, or tournament standings across sessions
+- **Office competitions** running leaderboards for sales targets, coding challenges, or wellness goals
+- **Classrooms and clubs** managing scoring for quizzes, debates, or team activities
+
+If your group currently relies on a spreadsheet or manual tallying in the chat, Scory replaces that workflow with structured commands and automatic rankings.
